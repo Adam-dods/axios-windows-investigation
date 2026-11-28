@@ -29,10 +29,17 @@ fn native_engine_uses_winverifytrust() {
 }
 
 #[test]
-fn signature_checks_remain_bounded() {
+fn signature_attempts_remain_bounded_when_checks_are_unavailable() {
     assert!(AUDIT_SOURCE.contains("SIGNATURE_CHECK_BUDGET"));
 
-    assert!(AUDIT_SOURCE.contains("signature_checks < signature_budget"));
+    let budget = AUDIT_SOURCE
+        .find("signature_attempts < signature_budget")
+        .unwrap();
+    let attempt = AUDIT_SOURCE[budget..]
+        .find("signature_attempts += 1")
+        .unwrap();
+    let verification = AUDIT_SOURCE[budget..].find("verify_file(&path)").unwrap();
+    assert!(attempt < verification);
     assert!(AUDIT_SOURCE.contains("FAST_DEEP_VERIFICATION_BUDGET"));
 }
 

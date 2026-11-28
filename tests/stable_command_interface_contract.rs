@@ -135,7 +135,7 @@ fn administrator_is_the_only_full_investigation_command() {
 
     assert_eq!(
         LAUNCHER
-            .matches("Run-AXIOS-Complete-Investigation.ps1")
+            .matches("Get-AxiosRunner `\n            \"Run-AXIOS-Complete-Investigation.ps1\"")
             .count(),
         1,
         "only Administrator may route to the full investigation"

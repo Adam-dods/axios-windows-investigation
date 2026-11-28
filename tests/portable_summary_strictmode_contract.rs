@@ -72,5 +72,7 @@ fn required_completion_fields_remain_required() {
     let source = runner_source();
 
     assert!(source.contains("$Summary.success -eq $true"));
-    assert!(source.contains("completion_state = $Summary.completion_state"));
+    assert!(source.contains("$PortableFailedReports.Count -gt 0"));
+    assert!(source.contains("completed_with_report_errors"));
+    assert!(source.contains("$Summary.completion_state"));
 }

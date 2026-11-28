@@ -33,11 +33,18 @@ fn main() -> Result<()> {
 fn collect_snapshot() -> Result<Value> {
     let script = r#"
 $ErrorActionPreference = "Stop"
+$collectionErrors = [System.Collections.Generic.List[string]]::new()
 
 function Read-AxiosRegistryValue($Path, $Name) {
-    # A registry key may exist without this optional value. Keep that
-    # observation unknown; errors reading the key must still stop collection.
-    $item = Get-ItemProperty -LiteralPath $Path -ErrorAction Stop
+    # Missing keys and denied reads must remain unknown, not become disabled.
+    try {
+        $item = Get-ItemProperty -LiteralPath $Path -ErrorAction Stop
+    } catch {
+        $collectionErrors.Add(
+            "Registry read unavailable: $Path ($($_.Exception.GetType().Name))"
+        )
+        return $null
+    }
     $property = $item.PSObject.Properties[$Name]
     if ($null -eq $property) {
         return $null
@@ -70,7 +77,14 @@ $services = @(
     "TermService", "WinRM", "RemoteRegistry", "LanmanServer" |
         ForEach-Object {
             $serviceName = [string]$_
-            $service = Get-AxiosService $serviceName
+            try {
+                $service = Get-AxiosService $serviceName
+            } catch {
+                $collectionErrors.Add(
+                    "Service query unavailable: $serviceName ($($_.Exception.GetType().Name))"
+                )
+                $service = $null
+            }
 
             if ($null -eq $service) {
                 [PSCustomObject]@{
@@ -90,6 +104,7 @@ $services = @(
 
 [PSCustomObject]@{
     success = $true
+    collection_errors = @($collectionErrors)
     rdp = [PSCustomObject]@{
         denied = Read-AxiosRegistryValue $rdpPath "fDenyTSConnections"
         nla = Read-AxiosRegistryValue $rdpTcpPath "UserAuthentication"
@@ -142,7 +157,7 @@ fn observed_enabled(value: &Value) -> Option<bool> {
 
 fn build_report(snapshot: &Value) -> Value {
     let mut findings = Vec::new();
-    let missing_registry_values: Vec<&str> = [
+    let mut collection_gaps: Vec<String> = [
         ("rdp.fDenyTSConnections", "/rdp/denied"),
         ("rdp.UserAuthentication", "/rdp/nla"),
         (
@@ -171,7 +186,18 @@ fn build_report(snapshot: &Value) -> Value {
             .is_none()
             .then_some(name)
     })
+    .map(str::to_string)
     .collect();
+
+    let collection_errors: Vec<String> = snapshot
+        .get("collection_errors")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect();
+    collection_gaps.extend(collection_errors.iter().cloned());
 
     let rdp_enabled = snapshot.pointer("/rdp/denied").and_then(observed_enabled) == Some(false);
 
@@ -277,8 +303,9 @@ fn build_report(snapshot: &Value) -> Value {
 
     json!({
         "success": true,
-        "collection_status": if missing_registry_values.is_empty() { "complete" } else { "partial" },
-        "collection_gaps": missing_registry_values,
+        "collection_status": if collection_gaps.is_empty() { "complete" } else { "partial" },
+        "collection_gaps": collection_gaps,
+        "collection_errors": collection_errors,
         "collector": "axios_remote_access_review",
         "read_only": true,
         "database_used": false,
@@ -301,12 +328,13 @@ fn build_report(snapshot: &Value) -> Value {
 mod tests {
 
     #[test]
-    fn missing_registry_value_is_unknown_but_key_read_failure_remains_fatal() {
+    fn unavailable_registry_key_is_unknown_and_reported() {
         let source = include_str!("axios-remote-access-review.rs");
 
         assert!(source.contains("Get-ItemProperty -LiteralPath $Path -ErrorAction Stop"));
         assert!(source.contains("$item.PSObject.Properties[$Name]"));
         assert!(source.contains("if ($null -eq $property) {\n        return $null"));
+        assert!(source.contains("Registry read unavailable"));
     }
     use super::*;
 
@@ -331,6 +359,29 @@ mod tests {
 
         assert_eq!(report["collection_status"], "partial");
         assert_eq!(report["collection_gaps"], json!(["smb_server.SMB1"]));
+        assert!(report["findings"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn unavailable_service_and_registry_reads_remain_visible_gaps() {
+        let report = build_report(&json!({
+            "collection_errors": ["Service query unavailable: WinRM"],
+            "smb_server": { "smb1": 0, "require_signing": 1 },
+            "smb_client": { "require_signing": 1 },
+            "rdp": { "denied": 1, "nla": 1 },
+            "remote_assistance": { "allow_help": 0, "allow_full_control": 0 },
+            "services": []
+        }));
+
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(
+            report["collection_errors"],
+            json!(["Service query unavailable: WinRM"])
+        );
+        assert_eq!(
+            report["collection_gaps"],
+            json!(["Service query unavailable: WinRM"])
+        );
         assert!(report["findings"].as_array().unwrap().is_empty());
     }
 

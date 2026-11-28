@@ -428,6 +428,7 @@ function Test-AxiosHashes {
         throw "AXIOS SHA256SUMS.txt was not found."
     }
 
+    $EntriesVerified = 0
     foreach ($Line in Get-Content -Encoding UTF8 -LiteralPath $HashManifest) {
         if ([string]::IsNullOrWhiteSpace($Line)) {
             continue
@@ -476,6 +477,12 @@ function Test-AxiosHashes {
         if ($ActualHash -ne $ExpectedHash) {
             throw "AXIOS package hash mismatch: $TargetPath"
         }
+
+        $EntriesVerified++
+    }
+
+    if ($EntriesVerified -eq 0) {
+        throw "AXIOS SHA256SUMS.txt contains no files."
     }
 }
 
@@ -1428,6 +1435,17 @@ Write-AxiosProgress -Stage 23 -Name "AXIOS network service review"
                 error = $PortableParseError
                 truncated = $false
             })
+            $PortableReports.Add([PSCustomObject]@{
+                name = $PortableReportFile.Name
+                collector = [IO.Path]::GetFileNameWithoutExtension($PortableReportFile.Name)
+                success = $false
+                collection_status = "failed"
+                summary = $null
+                truncation = $null
+                declared_limits = $null
+                evidence_path = $PortableReportFile.FullName
+                size_bytes = $PortableReportFile.Length
+            })
             continue
         }
 
@@ -1458,7 +1476,7 @@ Write-AxiosProgress -Stage 23 -Name "AXIOS network service review"
         $PortableReports.Add([PSCustomObject]@{
             name = $PortableReportFile.Name
             collector = $PortableCollector
-            success = ($PortableDocument.success -eq $true)
+            success = ((Get-AxiosOptionalProperty -Value $PortableDocument -Name "success") -eq $true)
             collection_status = $PortableCollectionStatus
             summary = (Get-AxiosOptionalProperty -Value $PortableDocument -Name "summary")
             truncation = (Get-AxiosOptionalProperty -Value $PortableDocument -Name "truncation")
@@ -1820,9 +1838,15 @@ Write-AxiosProgress -Stage 23 -Name "AXIOS network service review"
             $Summary.success -eq $true -and
             $PortableFailedReports.Count -eq 0
         )
-        completion_state = $Summary.completion_state
+        completion_state = if ($PortableFailedReports.Count -gt 0) {
+            "completed_with_report_errors"
+        }
+        else {
+            $Summary.completion_state
+        }
         collection_status = if (
-            $PortablePartialReports.Count -gt 0
+            $PortablePartialReports.Count -gt 0 -or
+            $PortableFailedReports.Count -gt 0
         ) {
             "partial"
         }

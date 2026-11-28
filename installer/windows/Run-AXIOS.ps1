@@ -440,6 +440,8 @@ function Invoke-AxiosDeveloperCredentialTool {
 }
 
 function Assert-AxiosPackageIntegrity {
+    param([string]$OnlyPath = "")
+
     $PackageRoot = Split-Path -Parent $PSScriptRoot
 [Environment]::CurrentDirectory = $PackageRoot
     $Manifest = Join-Path $PackageRoot "SHA256SUMS.txt"
@@ -471,6 +473,17 @@ function Assert-AxiosPackageIntegrity {
 
         $ExpectedHash = $Matches.hash.ToLowerInvariant()
         $RelativePath = $Matches.path.Trim().Replace('/', '\')
+
+        if (
+            -not [string]::IsNullOrEmpty($OnlyPath) -and
+            -not [string]::Equals(
+                $RelativePath,
+                $OnlyPath,
+                [System.StringComparison]::OrdinalIgnoreCase
+            )
+        ) {
+            continue
+        }
 
         if ([System.IO.Path]::IsPathRooted($RelativePath)) {
             throw "AXIOS integrity manifest contains an absolute path."
@@ -562,7 +575,14 @@ $PreviousNativeDirectory = [Environment]::CurrentDirectory
 
 try {
     if ($Mode -ne "Help") {
-        Assert-AxiosPackageIntegrity
+        if ($Mode -eq "Administrator") {
+            # Verify this runner before loading it; it verifies the full package.
+            Assert-AxiosPackageIntegrity `
+                -OnlyPath "scripts\Run-AXIOS-Complete-Investigation.ps1"
+        }
+        else {
+            Assert-AxiosPackageIntegrity
+        }
     }
 
     switch ($Mode) {
