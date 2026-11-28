@@ -265,15 +265,25 @@ fn collect_windows(options: &AuditOptions) -> Result<Value> {
         SIGNATURE_CHECK_BUDGET
     };
 
-    let (signature_checks, enrichments) =
-        match collect_windows_enrichments(&enrichment_paths, signature_budget) {
+    let (signature_checks, enrichments, enrichment_time_budget_reached) =
+        match collect_windows_enrichments(
+            &enrichment_paths,
+            signature_budget,
+            started,
+            fast_time_budget,
+        ) {
             Ok(result) => result,
             Err(error) => {
                 push_error(&mut errors, format!("Windows enrichment failed: {error}"));
 
-                (0, Vec::new())
+                (0, Vec::new(), false)
             }
         };
+
+    if enrichment_time_budget_reached {
+        truncated = true;
+        time_budget_reached = true;
+    }
 
     let enrichment_map: HashMap<String, WindowsEnrichment> = enrichments
         .into_iter()
@@ -1194,13 +1204,25 @@ fn extract_windows_file_path(text: &str) -> Option<PathBuf> {
 fn collect_windows_enrichments(
     paths: &[String],
     signature_budget: usize,
-) -> Result<(usize, Vec<WindowsEnrichment>)> {
+    started: std::time::Instant,
+    fast_time_budget: Option<std::time::Duration>,
+) -> Result<(usize, Vec<WindowsEnrichment>, bool)> {
     use crate::security::native_authenticode::{verify_file, AuthenticodeVerification};
 
     let mut signature_checks = 0usize;
+    let mut signature_attempts = 0usize;
     let mut items = Vec::with_capacity(paths.len());
+    let mut time_budget_reached = false;
 
     for path_text in paths {
+        if fast_time_budget
+            .map(|budget| started.elapsed() >= budget)
+            .unwrap_or(false)
+        {
+            time_budget_reached = true;
+            break;
+        }
+
         let path = PathBuf::from(path_text);
 
         if !path.is_file() {
@@ -1210,7 +1232,8 @@ fn collect_windows_enrichments(
         let extension = extension_of(&path);
 
         let verification =
-            if is_executable_extension(&extension) && signature_checks < signature_budget {
+            if is_executable_extension(&extension) && signature_attempts < signature_budget {
+                signature_attempts += 1;
                 let result = verify_file(&path);
 
                 if result.checked {
@@ -1238,7 +1261,7 @@ fn collect_windows_enrichments(
         });
     }
 
-    Ok((signature_checks, items))
+    Ok((signature_checks, items, time_budget_reached))
 }
 
 #[cfg(windows)]
