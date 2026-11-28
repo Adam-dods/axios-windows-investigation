@@ -38,9 +38,7 @@ fn signature_attempts_remain_bounded_when_checks_are_unavailable() {
     let attempt = AUDIT_SOURCE[budget..]
         .find("signature_attempts += 1")
         .unwrap();
-    let verification = AUDIT_SOURCE[budget..]
-        .find("verify_file(&path)")
-        .unwrap();
+    let verification = AUDIT_SOURCE[budget..].find("verify_file(&path)").unwrap();
     assert!(attempt < verification);
     assert!(AUDIT_SOURCE.contains("FAST_DEEP_VERIFICATION_BUDGET"));
 }
