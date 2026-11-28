@@ -113,14 +113,26 @@ jobs:
           $package = Join-Path $folder 'AXIOS\axios-windows-investigation'
           $runLog = Join-Path $env:RUNNER_TEMP 'axios-administrator-smoke.log'
           Push-Location $package
+          $previousErrorAction = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
           try {
             & .\axios.cmd -Mode Administrator *> $runLog
             $exitCode = $LASTEXITCODE
           }
-          finally { Pop-Location }
+          finally {
+            $ErrorActionPreference = $previousErrorAction
+            Pop-Location
+          }
           if ($exitCode -ne 0) {
-            $progress = @(Get-Content $runLog | Select-String 'AXIOS\s+\d+/42\s+\d+%' | Select-Object -Last 1)
-            if ($progress.Count -gt 0) { Write-Host "Last stage: $($progress[0].Matches[0].Value)" }
+            $progress = [regex]::Matches((Get-Content $runLog -Raw), 'AXIOS\s+\d+/42\s+\d+%')
+            if ($progress.Count -gt 0) { Write-Host "Last stage: $($progress[$progress.Count - 1].Value)" }
+            $session = Join-Path $env:LOCALAPPDATA 'AXIOS\cmd-session'
+            $failure = Get-ChildItem $session -Filter failure.txt -Recurse -ErrorAction SilentlyContinue |
+              Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+            if ($null -ne $failure) {
+              $component = [regex]::Match((Get-Content $failure.FullName -Raw), 'axios-[a-z0-9-]+\.exe')
+              if ($component.Success) { Write-Host "Failed component: $($component.Value)" }
+            }
             throw "Administrator investigation failed with exit code $exitCode"
           }
           $session = Join-Path $env:LOCALAPPDATA 'AXIOS\cmd-session'
