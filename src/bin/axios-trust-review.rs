@@ -246,8 +246,14 @@ mod tests {
             "MountPoint": "D:", "ProtectionStatus": 1
         }));
 
-        assert!(build_report(&hardware)["findings"].as_array().unwrap().is_empty());
+        assert!(build_report(&hardware)["findings"]
+            .as_array()
+            .unwrap()
+            .is_empty());
         hardware["bitlocker"][1]["ProtectionStatus"] = json!(0);
-        assert_eq!(build_report(&hardware)["findings"][0]["evidence"]["system_drive"], "D:");
+        assert_eq!(
+            build_report(&hardware)["findings"][0]["evidence"]["system_drive"],
+            "D:"
+        );
     }
 }
