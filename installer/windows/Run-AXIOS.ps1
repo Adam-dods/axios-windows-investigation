@@ -623,6 +623,7 @@ try {
         & $Runner `
             -MaxFiles $MaxFiles `
             -AuditMode $AuditMode `
+            -PackageVerifiedByLauncher `
             -OutputDirectory $OutputDirectory
 
         $ResultsRunner = Get-AxiosRunner "Run-AXIOS-Layer.ps1"
