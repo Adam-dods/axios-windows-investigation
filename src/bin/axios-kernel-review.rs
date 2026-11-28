@@ -152,8 +152,8 @@ fn build_report(posture: &Value, hardware: Option<&Value>) -> Value {
             "id": "whql-driver-enforcement-disabled",
             "classification": "confirmed_security_weakening",
             "confidence": "high",
-            "title": "WHQL driver enforcement is disabled for this boot session",
-            "summary": "Code Integrity recorded that WHQL driver signing requirements are not enforced for the current boot session. This weakens driver trust enforcement and should be investigated together with Secure Boot and boot policy.",
+            "title": "WHQL driver enforcement was disabled in recorded boot sessions",
+            "summary": "Code Integrity recorded boot sessions without WHQL driver signing requirements. These historical events alone do not establish the current boot state; review them alongside current boot policy.",
             "evidence": {
                 "event_count": whql_disabled_events.len(),
                 "events": whql_disabled_events
