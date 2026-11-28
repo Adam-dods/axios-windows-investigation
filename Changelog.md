@@ -4,8 +4,29 @@ Notable AXIOS changes, by calendar release. Validation results describe the pack
 
 | Release | Date | Summary |
 |---|---|---|
+| [2026.11.28](#20261128--administrator-reliability-and-evidence-precision) | 2026-11-28 | Bounded Administrator audit, visible report gaps, corrected boot evidence, full Windows smoke |
 | [2026.11.23](#20261123--single-file-windows-cmd) | 2026-11-23 | Single-file self-extracting CMD, `axios.cmd` entry point, result cache, detection fixes |
 | [2026.9.27](#2026927--first-stable-release) | 2026-10-01 | First stable release: 42-stage investigation, 46 executables |
+
+---
+
+## [2026.11.28] — Administrator reliability and evidence precision
+
+- Avoided a duplicate full-package hash pass at the Administrator entry point. The runner is verified before loading and verifies the package itself.
+- Bounded signature attempts within the fast file audit; a reached file, signature, or time limit remains visible as partial collection.
+- Recorded malformed reports and unavailable remote-access reads as collection gaps rather than treating missing evidence as clean or stopping all 42 stages.
+- Matched BitLocker status to the reported Windows system volume instead of assuming `C:`. Historical Code Integrity event 3085 records no longer claim the current boot state without current evidence.
+- Corrected the binary path scan in the Kali packaging script so a scan error cannot print a successful build.
+
+**Validation:** CI format, Rust tests, Clippy, and Windows PowerShell/CMD checks passed. The packaged CMD built, extracted, ran `Help`, and completed the Administrator investigation on Windows Server 2022 (59 reports, 6 partial, 0 failed). The released CMD was built on Kali; its SHA-256 matched the file tested on Windows 11. That test reached 42/42, displayed 11 important findings, 10 context observations, and 2 collection gaps. `universal-file-audit.json` remained partial due to its candidate budget. These runs do not measure a speedup or guarantee compatibility on every PC. The uploaded CMD does not carry a GitHub build attestation.
+
+**Published CMD SHA-256:**
+
+```text
+485609e934ced4f128571f90e81268d666970c3263388c386496480ca13568e8
+```
+
+The CMD contains a documentation snapshot from its source commit `0591701`; the online documents were updated after the release. Rust package metadata still reads `2026.9.27`.
 
 ---
 

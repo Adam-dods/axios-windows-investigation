@@ -8,7 +8,7 @@ Run the investigation from one extracted package: **pick a mode → add a focus 
 
 ## Setup
 
-Download the [v2026.11.23 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.23) into Downloads (not GitHub's source ZIP). To verify it first, see [Verify the download](#verify-the-download). With Windows PowerShell and permission to investigate the device, extract it once and run a mode:
+Download the [v2026.11.28 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) into Downloads (not GitHub's source ZIP). To verify it first, see [Verify the download](#verify-the-download). With Windows PowerShell and permission to investigate the device, extract it once and run a mode:
 
 ```powershell
 cd ~/Downloads
@@ -25,7 +25,7 @@ The CMD only extracts; the chosen mode displays its result directly in the termi
 (Get-FileHash "$env:USERPROFILE\Downloads\axios-windows-investigation.cmd" -Algorithm SHA256).Hash
 ```
 
-Expected SHA-256: `796bfdc914bfc29d06fa1ea335d87b89ed53011dcc5939f7636ce9b0bee7c1a7`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.23/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
+Expected SHA-256: `485609e934ced4f128571f90e81268d666970c3263388c386496480ca13568e8`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.28/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
 
 > All commands below assume the extracted package is your current directory.
 

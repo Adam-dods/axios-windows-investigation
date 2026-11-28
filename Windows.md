@@ -17,7 +17,7 @@ Setup, privileges, visibility, and common runtime problems for AXIOS on Windows.
 
 ## Setup
 
-Download the [v2026.11.23 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.23) into Downloads. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download the [v2026.11.28 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) into Downloads. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
@@ -34,7 +34,7 @@ The CMD extracts once without starting an investigation. `-Mode User` then displ
 (Get-FileHash "$env:USERPROFILE\Downloads\axios-windows-investigation.cmd" -Algorithm SHA256).Hash
 ```
 
-Expected SHA-256: `796bfdc914bfc29d06fa1ea335d87b89ed53011dcc5939f7636ce9b0bee7c1a7`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.23/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
+Expected SHA-256: `485609e934ced4f128571f90e81268d666970c3263388c386496480ca13568e8`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.28/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
 
 ---
 
@@ -87,7 +87,7 @@ Some Network options need elevation even though plain `Network` mode doesn't; ch
 **Complete investigation:** open **PowerShell as Administrator**, then:
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\AXIOS\axios-windows-investigation"
+cd ~/Downloads/AXIOS/axios-windows-investigation
 .\axios.cmd -Mode Administrator
 ```
 

@@ -16,10 +16,11 @@ AXIOS investigates and reports evidence. It does **not** remove threats or chang
 
 | Release | Status |
 |---|---|
-| [v2026.11.23](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.23) | ✅ Current stable release |
-| [v2026.9.27](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) | ⚠️ Previous release; security fixes not guaranteed |
+| [v2026.11.28](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) | ✅ Current stable release |
+| [v2026.11.23](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.23) | ⚠️ Previous release; security fixes not guaranteed |
+| [v2026.9.27](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) | ⚠️ Older release; security fixes not guaranteed |
 
-Always report the **GitHub release tag or exact commit** you tested. The Rust package metadata may read `2026.9.27` inside the `v2026.11.23` distribution, so that value alone does not identify what you downloaded.
+Always report the **GitHub release tag or exact commit** you tested. The Rust package metadata may read `2026.9.27` inside the `v2026.11.28` distribution, so that value alone does not identify what you downloaded.
 
 ## Report privately
 

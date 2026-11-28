@@ -6,7 +6,7 @@
 
 **Evidence first. Honest about what it can't see.**
 
-[![Release](https://img.shields.io/badge/release-v2026.11.23-blue?style=for-the-badge)](#release)
+[![Release](https://img.shields.io/badge/release-v2026.11.28-blue?style=for-the-badge)](#release)
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#quick-start)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#why-rust)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](#public-commands)
@@ -58,7 +58,7 @@ Rust collects and correlates Windows evidence, verifies integrity, and structure
 
 ## Quick start
 
-Download [`axios-windows-investigation.cmd` from v2026.11.23](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.23) into Downloads. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download [`axios-windows-investigation.cmd` from v2026.11.28](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) into Downloads. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
@@ -75,7 +75,7 @@ The CMD extracts the package once; `-Mode User` then shows its assessment direct
 (Get-FileHash "$env:USERPROFILE\Downloads\axios-windows-investigation.cmd" -Algorithm SHA256).Hash
 ```
 
-Expected SHA-256: `796bfdc914bfc29d06fa1ea335d87b89ed53011dcc5939f7636ce9b0bee7c1a7`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.23/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
+Expected SHA-256: `485609e934ced4f128571f90e81268d666970c3263388c386496480ca13568e8`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.28/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
 
 
 | Document | Contents |
@@ -346,7 +346,7 @@ Build directories, investigation results, credentials, dumps, packet captures, k
 
 ## Release
 
-AXIOS uses calendar releases. The current stable [v2026.11.23](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.23) was published 23 November 2026 for Windows as `axios-windows-investigation.cmd` plus a `.sha256` file. Rust package metadata still reads `2026.9.27`; the GitHub tag identifies this distribution. The [first stable release](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) was published 1 October 2026.
+AXIOS uses calendar releases. The current stable [v2026.11.28](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) was published 28 November 2026 for Windows as `axios-windows-investigation.cmd` plus a `.sha256` file. Rust package metadata still reads `2026.9.27`; the GitHub tag identifies this distribution. The [first stable release](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) was published 1 October 2026.
 
 ### GitHub-built candidate provenance
 
@@ -356,7 +356,7 @@ The [manual Windows CMD workflow](https://github.com/Adam-dods/axios-windows-inv
 gh attestation verify .\axios-windows-investigation.cmd --repo Adam-dods/axios-windows-investigation
 ```
 
-This attestation describes a GitHub-built candidate; it does **not** apply to stable `v2026.11.23`, prove safety, or replace testing the investigation modes on a real Windows machine.
+This attestation describes a separate GitHub-built candidate; it does **not** apply to stable `v2026.11.28`, whose uploaded CMD was built on Kali and tested on Windows 11. It does not prove safety or replace testing on the environment where you rely on AXIOS.
 
 ## Security
 
