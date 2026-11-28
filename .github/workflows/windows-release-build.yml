@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/windows-release-build.yml
       - scripts/build-windows-complete-investigation.sh
+      - installer/windows/Run-AXIOS.ps1
+      - installer/windows/Run-AXIOS-Complete-Investigation.ps1
   workflow_dispatch:
 
 permissions:
