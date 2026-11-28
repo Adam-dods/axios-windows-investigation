@@ -189,15 +189,15 @@ fn build_report(snapshot: &Value) -> Value {
     .map(str::to_string)
     .collect();
 
-    collection_gaps.extend(
-        snapshot
-            .get("collection_errors")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(str::to_string),
-    );
+    let collection_errors: Vec<String> = snapshot
+        .get("collection_errors")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect();
+    collection_gaps.extend(collection_errors.iter().cloned());
 
     let rdp_enabled = snapshot.pointer("/rdp/denied").and_then(observed_enabled) == Some(false);
 
@@ -305,6 +305,7 @@ fn build_report(snapshot: &Value) -> Value {
         "success": true,
         "collection_status": if collection_gaps.is_empty() { "complete" } else { "partial" },
         "collection_gaps": collection_gaps,
+        "collection_errors": collection_errors,
         "collector": "axios_remote_access_review",
         "read_only": true,
         "database_used": false,
@@ -373,6 +374,10 @@ mod tests {
         }));
 
         assert_eq!(report["collection_status"], "partial");
+        assert_eq!(
+            report["collection_errors"],
+            json!(["Service query unavailable: WinRM"])
+        );
         assert_eq!(
             report["collection_gaps"],
             json!(["Service query unavailable: WinRM"])
