@@ -88,6 +88,51 @@ jobs:
           }
           finally { Pop-Location }
 
+  windows-admin-smoke:
+    name: Run Administrator investigation on Windows
+    needs: [build, windows-smoke]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Download built CMD
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: axios-windows-investigation-candidate
+          path: ${{ runner.temp }}/axios-candidate
+      - name: Run bounded Administrator investigation
+        shell: powershell
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'axios-candidate'
+          $cmd = Join-Path $folder 'axios-windows-investigation.cmd'
+          $expected = ((Get-Content (Join-Path $folder 'axios-windows-investigation.cmd.sha256') -Raw) -split '\s+')[0]
+          if ((Get-FileHash $cmd -Algorithm SHA256).Hash -ne $expected) { throw 'CMD checksum mismatch' }
+          & $cmd | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'CMD extraction failed' }
+          $package = Join-Path $folder 'AXIOS\axios-windows-investigation'
+          $runLog = Join-Path $env:RUNNER_TEMP 'axios-administrator-smoke.log'
+          Push-Location $package
+          try {
+            & .\axios.cmd -Mode Administrator *> $runLog
+            $exitCode = $LASTEXITCODE
+          }
+          finally { Pop-Location }
+          if ($exitCode -ne 0) {
+            $progress = @(Get-Content $runLog | Select-String 'AXIOS\s+\d+/42\s+\d+%' | Select-Object -Last 1)
+            if ($progress.Count -gt 0) { Write-Host "Last stage: $($progress[0].Matches[0].Value)" }
+            throw "Administrator investigation failed with exit code $exitCode"
+          }
+          $session = Join-Path $env:LOCALAPPDATA 'AXIOS\cmd-session'
+          $candidate = Get-ChildItem $session -Filter 'AXIOS-Investigation-Results-*.json' |
+            Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if ($null -eq $candidate) { throw 'Administrator result was not saved' }
+          $report = Get-Content $candidate.FullName -Raw | ConvertFrom-Json
+          if ($report.success -ne $true) { throw 'Administrator result reports failure' }
+          if ($report.summary.reports_observed -lt 42) { throw 'Administrator result omitted reports' }
+          Write-Host ("Administrator reports={0}, partial={1}, failed={2}" -f `
+            $report.summary.reports_observed, $report.summary.partial_reports, $report.summary.failed_reports)
+
   attest:
     name: Attest tested final CMD
     if: github.event_name == 'workflow_dispatch'
