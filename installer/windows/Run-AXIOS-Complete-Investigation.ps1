@@ -5,9 +5,6 @@ param(
     [ValidateSet("fast", "smart")]
     [string]$AuditMode = "fast",
 
-    # Internal launcher handoff: Run-AXIOS.ps1 already verified the package.
-    [switch]$PackageVerifiedByLauncher,
-
     [string]$OutputDirectory = (
         Join-Path $env:USERPROFILE "Downloads"
     )
@@ -538,9 +535,7 @@ New-Item `
     -Force |
     Out-Null
 
-if (-not $PackageVerifiedByLauncher) {
-    Test-AxiosHashes
-}
+Test-AxiosHashes
 
 try {
     Write-AxiosProgress -Stage 1 -Name "AXIOS registry persistence"
