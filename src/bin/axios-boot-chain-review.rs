@@ -30,9 +30,8 @@ fn main() -> Result<()> {
 
     let system_drive = hardware.get("system_drive").and_then(Value::as_str);
     let system_volume = system_volume(&hardware);
-    let system_drive_unprotected = system_volume
-        .and_then(|volume| number_at(volume, &["ProtectionStatus"]))
-        == Some(0);
+    let system_drive_unprotected =
+        system_volume.and_then(|volume| number_at(volume, &["ProtectionStatus"])) == Some(0);
 
     if secure_boot_enabled == Some(false) {
         findings.push(finding(
@@ -214,9 +213,10 @@ fn read_json(path: &PathBuf, name: &str) -> Result<Value> {
 
 fn system_volume(hardware: &Value) -> Option<&Value> {
     let system = hardware.get("system_drive")?.as_str()?;
-    hardware["bitlocker"].as_array()?.iter().find(|volume| {
-        text_at(volume, &["MountPoint"]).eq_ignore_ascii_case(system)
-    })
+    hardware["bitlocker"]
+        .as_array()?
+        .iter()
+        .find(|volume| text_at(volume, &["MountPoint"]).eq_ignore_ascii_case(system))
 }
 
 fn validate_success(report: &Value, name: &str) -> Result<()> {
