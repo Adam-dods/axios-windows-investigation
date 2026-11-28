@@ -89,7 +89,8 @@ fn build_report(hardware: &Value) -> Value {
         ));
     }
 
-    let c_drive = hardware
+    let system_drive = hardware.get("system_drive").and_then(Value::as_str);
+    let system_volume = hardware
         .get("bitlocker")
         .and_then(Value::as_array)
         .and_then(|volumes| {
@@ -97,12 +98,13 @@ fn build_report(hardware: &Value) -> Value {
                 volume
                     .get("MountPoint")
                     .and_then(Value::as_str)
-                    .map(|mount| mount.eq_ignore_ascii_case("C:"))
+                    .zip(system_drive)
+                    .map(|(mount, system)| mount.eq_ignore_ascii_case(system))
                     == Some(true)
             })
         });
 
-    if c_drive
+    if system_volume
         .and_then(|volume| volume.get("ProtectionStatus"))
         .and_then(Value::as_i64)
         == Some(0)
@@ -111,9 +113,9 @@ fn build_report(hardware: &Value) -> Value {
             "system-drive-bitlocker-off",
             "confirmed_security_weakening",
             "high",
-            "System drive is not protected by BitLocker",
-            "The Windows system drive reports BitLocker protection off. Offline access to the drive is not protected by a BitLocker key protector.",
-            json!({ "system_drive": c_drive }),
+            "Windows system volume is not protected by BitLocker",
+            "The reported Windows system volume has BitLocker protection off. Offline access to this volume is not protected by a BitLocker key protector.",
+            json!({ "system_drive": system_drive, "system_volume": system_volume }),
         ));
     }
 
@@ -187,6 +189,7 @@ mod tests {
             "secure_boot": { "enabled": true },
             "tpm": { "TpmReady": true },
             "device_guard": { "VirtualizationBasedSecurityStatus": 2 },
+            "system_drive": "C:",
             "bitlocker": [{
                 "MountPoint": "C:",
                 "ProtectionStatus": 1
@@ -232,5 +235,19 @@ mod tests {
             build_report(&hardware)["summary"]["confirmed_security_weakenings"],
             1
         );
+    }
+
+    #[test]
+    fn non_c_system_drive_is_matched_without_assuming_c() {
+        let mut hardware = baseline_hardware();
+        hardware["system_drive"] = json!("D:");
+        hardware["bitlocker"][0]["ProtectionStatus"] = json!(0);
+        hardware["bitlocker"].as_array_mut().unwrap().push(json!({
+            "MountPoint": "D:", "ProtectionStatus": 1
+        }));
+
+        assert!(build_report(&hardware)["findings"].as_array().unwrap().is_empty());
+        hardware["bitlocker"][1]["ProtectionStatus"] = json!(0);
+        assert_eq!(build_report(&hardware)["findings"][0]["evidence"]["system_drive"], "D:");
     }
 }
