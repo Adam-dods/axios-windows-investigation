@@ -54,7 +54,7 @@ NAMES=(
   axios-developer-credential-view
 )
 
-for command in cargo file sha256sum zip unzip mktemp base64 sed grep strings; do
+for command in cargo file sha256sum zip unzip mktemp base64 sed grep; do
   command -v "$command" >/dev/null ||
     { echo "AXIOS_RELEASE_BUILD_ERROR=missing_command:$command"; exit 1; }
 done
@@ -146,9 +146,15 @@ cp "$PROJECT_ROOT/Changelog.md" "$ROOT/Changelog.md"
 cp "$PROJECT_ROOT/LICENSE" "$ROOT/LICENSE"
 
 UNIX_HOME_PREFIX="/""home/"
-if strings -a "$BIN"/*.exe | grep -qE "${UNIX_HOME_PREFIX}|/Users/|DESKTOP-"; then
+if LC_ALL=C grep -aEq "${UNIX_HOME_PREFIX}|/Users/|DESKTOP-" "$BIN"/*.exe; then
   echo "AXIOS_RELEASE_BUILD_ERROR=local_build_path_detected"
   exit 1
+else
+  scan_status=$?
+  if (( scan_status != 1 )); then
+    echo "AXIOS_RELEASE_BUILD_ERROR=binary_path_scan_failed:$scan_status"
+    exit 1
+  fi
 fi
 
 (

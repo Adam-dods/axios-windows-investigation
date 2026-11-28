@@ -131,6 +131,7 @@ $physicalDisks = Invoke-AxiosOptional {
     secure_boot = $secureBoot
     tpm = $tpm
     device_guard = $deviceGuard
+    system_drive = $env:SystemDrive
     bitlocker = $bitLocker
     bios = $bios
     computer_system = $computerSystem

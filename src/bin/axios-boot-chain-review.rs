@@ -28,13 +28,10 @@ fn main() -> Result<()> {
         &["device_guard", "VirtualizationBasedSecurityStatus"],
     );
 
-    let system_drive_unprotected = hardware["bitlocker"].as_array().is_some_and(|volumes| {
-        volumes.iter().any(|volume| {
-            text_at(volume, &["MountPoint"]).eq_ignore_ascii_case("C:")
-                && (number_at(volume, &["ProtectionStatus"]) == Some(0)
-                    || number_at(volume, &["VolumeStatus"]) == Some(0))
-        })
-    });
+    let system_drive = hardware.get("system_drive").and_then(Value::as_str);
+    let system_volume = system_volume(&hardware);
+    let system_drive_unprotected =
+        system_volume.and_then(|volume| number_at(volume, &["ProtectionStatus"])) == Some(0);
 
     if secure_boot_enabled == Some(false) {
         findings.push(finding(
@@ -55,10 +52,11 @@ fn main() -> Result<()> {
             "system-drive-bitlocker-off",
             "confirmed_security_weakening",
             "high",
-            "System drive is not protected by BitLocker",
-            "The Windows system drive reports BitLocker protection off, reducing protection against offline disk access.",
+            "Windows system volume is not protected by BitLocker",
+            "The reported Windows system volume has BitLocker protection off, reducing protection against offline disk access.",
             json!({
-                "system_drive": hardware["bitlocker"]
+                "system_drive": system_drive,
+                "system_volume": system_volume
             }),
         ));
     }
@@ -119,7 +117,7 @@ fn main() -> Result<()> {
             "confirmed_security_weakening",
             "high",
             "WHQL driver enforcement was disabled for one or more boots",
-            "Windows Code Integrity recorded boot-session events that disable WHQL driver enforcement. This is a security weakening that requires remediation review.",
+            "Windows Code Integrity recorded boot sessions without WHQL driver enforcement. Historical events alone do not establish the current boot state.",
             json!({
                 "event_id": 3085,
                 "events_observed": whql_disabled_events
@@ -149,7 +147,7 @@ fn main() -> Result<()> {
             "confirmed_security_weakening",
             "high",
             "Boot and disk trust protections are both weakened",
-            "Secure Boot is disabled and the Windows system drive is not BitLocker-protected. This creates a combined boot and offline-access trust gap.",
+            "Secure Boot is disabled and the reported Windows system volume is not BitLocker-protected. This creates a combined boot and offline-access trust gap.",
             json!({
                 "secure_boot_enabled": false,
                 "system_drive_bitlocker_protected": false
@@ -162,8 +160,8 @@ fn main() -> Result<()> {
             "boot-chain-and-driver-policy-gap",
             "confirmed_security_weakening",
             "high",
-            "Boot-chain and driver-policy protections are both weakened",
-            "Secure Boot is disabled and Code Integrity recorded disabled WHQL driver enforcement. AXIOS observed weakening evidence from separate trust layers.",
+            "Secure Boot is disabled; past boots lacked WHQL enforcement",
+            "Secure Boot is currently reported disabled, and Code Integrity recorded past boot sessions without WHQL driver enforcement. The historical events do not establish the current WHQL state.",
             json!({
                 "secure_boot_enabled": false,
                 "whql_disabled_events": whql_disabled_events
@@ -211,6 +209,14 @@ fn read_json(path: &PathBuf, name: &str) -> Result<Value> {
 
     validate_success(&report, name)?;
     Ok(report)
+}
+
+fn system_volume(hardware: &Value) -> Option<&Value> {
+    let system = hardware.get("system_drive")?.as_str()?;
+    hardware["bitlocker"]
+        .as_array()?
+        .iter()
+        .find(|volume| text_at(volume, &["MountPoint"]).eq_ignore_ascii_case(system))
 }
 
 fn validate_success(report: &Value, name: &str) -> Result<()> {
@@ -357,6 +363,7 @@ mod tests {
             "secure_boot": { "enabled": false },
             "tpm": { "TpmReady": true },
             "device_guard": { "VirtualizationBasedSecurityStatus": 2 },
+            "system_drive": "C:",
             "bitlocker": [{
                 "MountPoint": "C:",
                 "ProtectionStatus": 0,
@@ -379,6 +386,25 @@ mod tests {
             Some(false)
         );
         assert_eq!(number_at(&hardware(), &["bitlocker", "missing"]), None);
+    }
+
+    #[test]
+    fn only_reported_system_volume_can_trigger_bitlocker_findings() {
+        let mut input = hardware();
+        input["system_drive"] = json!("D:");
+        input["bitlocker"].as_array_mut().unwrap().push(json!({
+            "MountPoint": "D:", "ProtectionStatus": 1, "VolumeStatus": 0
+        }));
+
+        assert_eq!(
+            system_volume(&input).and_then(|volume| number_at(volume, &["ProtectionStatus"])),
+            Some(1)
+        );
+        input["bitlocker"][1]["ProtectionStatus"] = json!(0);
+        assert_eq!(
+            system_volume(&input).and_then(|volume| number_at(volume, &["ProtectionStatus"])),
+            Some(0)
+        );
     }
 
     #[test]
