@@ -30,6 +30,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Check public documentation links
+        run: |
+          python3 -m venv "$RUNNER_TEMP/doc-links"
+          "$RUNNER_TEMP/doc-links/bin/python" -m pip install markdown-it-py==4.0.0
+          "$RUNNER_TEMP/doc-links/bin/python" scripts/check-doc-links.py
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable ref as of 2026-11-26
         with:

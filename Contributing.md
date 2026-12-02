@@ -28,6 +28,20 @@ cargo clippy --all-targets --all-features -- -D warnings
 
 ---
 
+## Checking documentation links
+
+CI checks the local links and Markdown heading fragments in the seven public
+guides. To run the same check from the repository root in a Python 3.10+
+virtual environment:
+
+```text
+python -m pip install markdown-it-py==4.0.0
+python scripts/check-doc-links.py
+```
+
+External links, including release assets, are intentionally not fetched.
+A failure names the guide, link target, and reason.
+
 ## Reporting a bug
 
 Open a public Issue for an ordinary bug **after sanitizing evidence**. Copy this template:
