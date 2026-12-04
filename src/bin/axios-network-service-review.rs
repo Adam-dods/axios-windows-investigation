@@ -273,11 +273,17 @@ fn classify_listener(
             "an_enabled_firewall_profile_uses_default_inbound_allow",
         )
     } else if matching_rule_count > 0 {
-        ("needs_review", "enabled_inbound_allow_rule_matches_listener")
+        (
+            "needs_review",
+            "enabled_inbound_allow_rule_matches_listener",
+        )
     } else if rules_truncated {
         ("needs_review", "firewall_rule_inventory_truncated")
     } else {
-        ("context", "listener_has_no_matching_enabled_inbound_allow_rule")
+        (
+            "context",
+            "listener_has_no_matching_enabled_inbound_allow_rule",
+        )
     }
 }
 
@@ -556,7 +562,10 @@ mod tests {
         assert_eq!(firewall_risk_level(true, 1, 0, false, false), "high");
         assert_eq!(firewall_risk_level(true, 0, 1, true, false), "medium");
         assert_eq!(firewall_risk_level(true, 0, 1, false, false), "low");
-        assert_eq!(firewall_risk_level(true, 0, 0, false, false), "informational");
+        assert_eq!(
+            firewall_risk_level(true, 0, 0, false, false),
+            "informational"
+        );
         assert_eq!(firewall_risk_level(true, 0, 0, false, true), "unknown");
     }
 
@@ -568,7 +577,10 @@ mod tests {
         );
         assert_eq!(
             classify_listener(true, 0, 0, false),
-            ("context", "listener_has_no_matching_enabled_inbound_allow_rule")
+            (
+                "context",
+                "listener_has_no_matching_enabled_inbound_allow_rule"
+            )
         );
     }
 
