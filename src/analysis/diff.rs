@@ -73,16 +73,14 @@ pub fn is_volatile_change_path(path: &str) -> bool {
     VOLATILE_PATH_PREFIXES
         .iter()
         .any(|prefix| path.contains(prefix))
-        || VOLATILE_PATH_SEGMENTS
-            .iter()
-            .any(|segment| {
-                path.match_indices(segment).any(|(start, _)| {
-                    matches!(
-                        path.as_bytes().get(start + segment.len()).copied(),
-                        None | Some(b'.' | b'[')
-                    )
-                })
+        || VOLATILE_PATH_SEGMENTS.iter().any(|segment| {
+            path.match_indices(segment).any(|(start, _)| {
+                matches!(
+                    path.as_bytes().get(start + segment.len()).copied(),
+                    None | Some(b'.' | b'[')
+                )
             })
+        })
 }
 
 fn is_stable_excluded_path(path: &str) -> bool {
