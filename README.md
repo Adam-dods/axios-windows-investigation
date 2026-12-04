@@ -10,7 +10,7 @@
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#quick-start)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#why-rust)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](#public-commands)
-[![License](https://img.shields.io/badge/License-Apache_2.0-green?style=for-the-badge)](#license)
+[![License](https://img.shields.io/badge/License-Source_Available-orange?style=for-the-badge)](#license)
 
 > *A missing signal is not a clean system. An unverified observation is not a confirmed threat.*
 > *AXIOS is built around that distinction.*
