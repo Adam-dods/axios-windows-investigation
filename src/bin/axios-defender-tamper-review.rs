@@ -139,6 +139,8 @@ fn build_report(defender: &Value, max_findings: usize, event_cap: usize) -> Valu
             .cmp(&priority_rank(left["priority"].as_str().unwrap_or("low")))
     });
 
+    let configuration_findings_total = configuration_findings.len();
+    let findings_truncated = configuration_findings_total > max_findings;
     configuration_findings.truncate(max_findings);
 
     let high_priority = current_protection_findings
@@ -154,10 +156,17 @@ fn build_report(defender: &Value, max_findings: usize, event_cap: usize) -> Valu
         .count();
 
     let event_cap_reached = events.len() >= event_cap;
+    let evidence_partial = defender["collection_status"] == "partial";
 
     json!({
         "success": true,
         "collector": "axios_defender_tamper_review",
+        "collection_status": if event_cap_reached || findings_truncated || evidence_partial { "partial" } else { "complete" },
+        "truncation": {
+            "event_cap_reached": event_cap_reached,
+            "findings_truncated": findings_truncated,
+            "findings_omitted": configuration_findings_total - configuration_findings.len()
+        },
         "tampering_confirmed": false,
         "interpretation": {
             "note": "This report identifies Defender protection gaps and sensitive configuration changes. A sensitive change is not proof of malicious tampering without actor, ownership, and timing evidence.",
@@ -170,6 +179,7 @@ fn build_report(defender: &Value, max_findings: usize, event_cap: usize) -> Valu
             "security_events": security_events,
             "routine_configuration_events": routine_configuration_events,
             "sensitive_configuration_changes": configuration_findings.len(),
+            "sensitive_configuration_changes_before_limit": configuration_findings_total,
             "current_protection_gaps": current_protection_findings.len(),
             "high_priority_findings": high_priority,
             "medium_priority_findings": medium_priority
@@ -388,6 +398,28 @@ mod tests {
 
         assert_eq!(report["summary"]["routine_configuration_events"], 1);
         assert_eq!(report["summary"]["sensitive_configuration_changes"], 0);
+    }
+
+    #[test]
+    fn bounded_configuration_findings_are_reported_as_partial() {
+        let defender = json!({
+            "success": true,
+            "source": {
+                "status": {},
+                "operational_events": [
+                    {"id": 5007, "message": "ExclusionPath changed"},
+                    {"id": 5007, "message": "DisableRealtimeMonitoring disabled"}
+                ]
+            }
+        });
+        let report = build_report(&defender, 1, 500);
+
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["findings_omitted"], 1);
+        assert_eq!(
+            report["sensitive_configuration_changes"][0]["priority"],
+            "high"
+        );
     }
 
     #[test]
