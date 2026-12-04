@@ -154,6 +154,9 @@ fn compare_value(
 
             for key in keys {
                 let child_path = format!("{path}.{}", escape_path_key(key));
+                if stable && is_stable_excluded_path(&child_path) {
+                    continue;
+                }
 
                 match (before_map.get(key), after_map.get(key)) {
                     (None, Some(new_value)) => changes.push(Change {
@@ -193,8 +196,12 @@ fn compare_value(
             }
 
             for (index, value) in before_array.iter().enumerate().skip(common_length) {
+                let child_path = format!("{path}[{index}]");
+                if stable && is_stable_excluded_path(&child_path) {
+                    continue;
+                }
                 changes.push(Change {
-                    path: format!("{path}[{index}]"),
+                    path: child_path,
                     kind: ChangeKind::Removed,
                     before: Some(value.clone()),
                     after: None,
@@ -202,8 +209,12 @@ fn compare_value(
             }
 
             for (index, value) in after_array.iter().enumerate().skip(common_length) {
+                let child_path = format!("{path}[{index}]");
+                if stable && is_stable_excluded_path(&child_path) {
+                    continue;
+                }
                 changes.push(Change {
-                    path: format!("{path}[{index}]"),
+                    path: child_path,
                     kind: ChangeKind::Added,
                     before: None,
                     after: Some(value.clone()),
@@ -390,5 +401,15 @@ mod tests {
 
         let result = compare_stable(&before, &after);
         assert_eq!(result.change_count, 3);
+    }
+
+    #[test]
+    fn stable_comparison_skips_added_and_removed_volatile_evidence() {
+        let before = json!({"generated_at": "old", "processes": [{"pid": 1}]});
+        let after = json!({"processes": [], "security_posture": {"uac_enabled": true}});
+
+        let result = compare_stable(&before, &after);
+        assert_eq!(result.change_count, 1);
+        assert_eq!(result.changes[0].path, "$.security_posture");
     }
 }
