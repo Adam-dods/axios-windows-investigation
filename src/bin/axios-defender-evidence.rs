@@ -25,17 +25,20 @@ fn main() -> Result<()> {
         .as_array()
         .map(Vec::len)
         .unwrap_or(0);
+    let event_cap_reached = operational_events >= max_events as usize;
 
     println!(
         "{}",
         serde_json::to_string_pretty(&json!({
             "success": true,
             "collector": "axios_defender_evidence",
+            "collection_status": if event_cap_reached { "partial" } else { "complete" },
             "collection_window_days": days,
             "summary": {
                 "threat_detections": detections,
                 "threat_actions": actions,
-                "operational_events": operational_events
+                "operational_events": operational_events,
+                "event_cap_reached": event_cap_reached
             },
             "source": source,
             "interpretation": {
@@ -129,11 +132,8 @@ $operationalEvents = @(
     Get-WinEvent -FilterHashtable @{
         LogName = "Microsoft-Windows-Windows Defender/Operational"
         StartTime = $start
-    } -ErrorAction Stop |
-        Where-Object {
-            $_.Id -in 1116, 1117, 1118, 1119, 1121, 1122, 5007
-        } |
-        Select-Object -First $maxEvents |
+        Id = @(1116, 1117, 1118, 1119, 1121, 1122, 5007)
+    } -MaxEvents $maxEvents -ErrorAction Stop |
         ForEach-Object {
             [PSCustomObject]@{
                 id = $_.Id
