@@ -6,7 +6,7 @@ const NETWORK_REVIEW: &str = include_str!("../src/bin/axios-network-deep-review.
 
 #[test]
 fn product_uses_calendar_release_identity() {
-    assert!(MANIFEST.contains("version = \"2026.9.27\""));
+    assert!(MANIFEST.contains("version = \"2026.12.4\""));
     assert!(!README.contains("AXIOS v1"));
     assert!(!README.contains("AXIOS v2"));
     assert!(README.contains("calendar releases"));
@@ -28,7 +28,7 @@ fn public_package_and_entrypoint_are_stable_and_professional() {
 fn repository_metadata_is_complete() {
     assert!(MANIFEST
         .contains("repository = \"https://github.com/Adam-dods/axios-windows-investigation\""));
-    assert!(MANIFEST.contains("license = \"Apache-2.0\""));
+    assert!(MANIFEST.contains("license-file = \"LICENSE\""));
     assert!(MANIFEST.contains("readme = \"README.md\""));
 }
 
