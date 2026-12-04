@@ -17,7 +17,7 @@ Setup, privileges, visibility, and common runtime problems for AXIOS on Windows.
 
 ## Setup
 
-Download the [v2026.11.28 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) into Downloads. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download the [v2026.12.04 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) into Downloads. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
@@ -34,7 +34,7 @@ The CMD extracts once without starting an investigation. `-Mode User` then displ
 (Get-FileHash "$env:USERPROFILE\Downloads\axios-windows-investigation.cmd" -Algorithm SHA256).Hash
 ```
 
-Expected SHA-256: `485609e934ced4f128571f90e81268d666970c3263388c386496480ca13568e8`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.11.28/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
+Expected SHA-256: `a4a02b560f1ce42735f5298552f36c2a745f8696510b1579d33aceeb806d278c`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.12.04/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
 
 ---
 
