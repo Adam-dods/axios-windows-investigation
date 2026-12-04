@@ -344,15 +344,19 @@ fn protocol_matches(rule_protocol: &str, endpoint_protocol: &str) -> bool {
         || rule == "any"
         || rule == "256"
         || rule == endpoint_protocol.to_ascii_lowercase()
-        || matches!((rule.as_str(), endpoint_protocol), ("6", "tcp") | ("17", "udp"))
+        || matches!(
+            (rule.as_str(), endpoint_protocol),
+            ("6", "tcp") | ("17", "udp")
+        )
 }
 
 fn port_matches(rule_ports: &str, endpoint_port: u16) -> bool {
     let ports = rule_ports.trim();
 
-    if ports.split(',').any(|port| {
-        port.trim().eq_ignore_ascii_case("any") || port.trim() == "*"
-    }) {
+    if ports
+        .split(',')
+        .any(|port| port.trim().eq_ignore_ascii_case("any") || port.trim() == "*")
+    {
         return true;
     }
 
