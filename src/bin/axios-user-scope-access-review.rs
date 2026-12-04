@@ -382,20 +382,36 @@ fn build_report(snapshot: &Value) -> Value {
         }));
     }
 
+    let total_findings = findings.len();
+    let findings_truncated = total_findings > 100;
+    let source_truncated = [
+        "autoruns_truncated",
+        "startup_files_truncated",
+        "visible_tasks_truncated",
+        "user_processes_truncated",
+    ]
+    .iter()
+    .any(|name| snapshot["limits"][*name].as_bool() == Some(true));
     findings.truncate(100);
 
     json!({
         "success": true,
         "collector": "axios_user_scope_access_review",
         "execution_context": snapshot.get("execution_context").cloned().unwrap_or(Value::Null),
-        "collection_status": snapshot.get("collection_status").cloned().unwrap_or_else(|| json!("unknown")),
+        "collection_status": if findings_truncated || source_truncated { json!("partial") } else { snapshot.get("collection_status").cloned().unwrap_or_else(|| json!("unknown")) },
         "collection_errors": snapshot.get("collection_errors").cloned().unwrap_or_else(|| json!([])),
+        "truncation": {
+            "findings_truncated": findings_truncated,
+            "source_truncated": source_truncated,
+            "findings_omitted": total_findings - findings.len()
+        },
         "limits": snapshot.get("limits").cloned().unwrap_or_else(|| json!({})),
         "declared_limits": {
             "max_autoruns": MAX_AUTORUNS,
             "max_startup_files": MAX_STARTUP_FILES,
             "max_visible_tasks": MAX_VISIBLE_TASKS,
-            "max_user_processes": MAX_USER_PROCESSES
+            "max_user_processes": MAX_USER_PROCESSES,
+            "max_findings": 100
         },
         "summary": {
             "user_autoruns": snapshot.get("user_autoruns").and_then(Value::as_array).map_or(0, Vec::len),
@@ -404,7 +420,8 @@ fn build_report(snapshot: &Value) -> Value {
             "ssh_persistence_files": snapshot.get("ssh_persistence_files").and_then(Value::as_array).map_or(0, Vec::len),
             "visible_user_tasks": snapshot.get("visible_user_tasks").and_then(Value::as_array).map_or(0, Vec::len),
             "user_writable_processes": snapshot.get("user_writable_processes").and_then(Value::as_array).map_or(0, Vec::len),
-            "findings": findings.len()
+            "findings": findings.len(),
+            "findings_before_limit": total_findings
         },
         "findings": findings
     })
@@ -436,5 +453,32 @@ mod tests {
         assert!(source.contains("collection_status"));
         assert!(source.contains("collection_errors"));
         assert!(source.contains("user_writable_processes"));
+    }
+
+    #[test]
+    fn finding_cap_is_reported_as_partial() {
+        let profiles: Vec<Value> = (0..101)
+            .map(|index| json!({"path": format!("profile-{index}")}))
+            .collect();
+        let report = build_report(&json!({
+            "success": true,
+            "collection_status": "complete",
+            "powershell_profiles": profiles
+        }));
+
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["findings_omitted"], 1);
+        assert_eq!(report["summary"]["findings"], 100);
+    }
+
+    #[test]
+    fn source_limit_downgrades_complete_collection_status() {
+        let report = build_report(&json!({
+            "success": true,
+            "collection_status": "complete",
+            "limits": {"user_processes_truncated": true}
+        }));
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["source_truncated"], true);
     }
 }

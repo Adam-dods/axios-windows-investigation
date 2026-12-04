@@ -550,14 +550,24 @@ fn build_report(snapshot: &Value) -> Value {
         .and_then(Value::as_i64)
         == Some(0)
     {
-        findings.push(json!({
+        let uac_finding = json!({
             "priority": "high",
             "classification": "security_control_weakened",
             "title": "User Account Control is disabled",
             "next_check": "Restore approved UAC policy and independently verify the effective setting."
-        }));
+        });
+        findings.insert(0, uac_finding);
     }
 
+    let total_findings = findings.len();
+    let findings_truncated = total_findings > 200;
+    let source_truncated = [
+        "services_truncated",
+        "tasks_truncated",
+        "path_directories_truncated",
+    ]
+    .iter()
+    .any(|name| snapshot["limits"][*name].as_bool() == Some(true));
     findings.truncate(200);
     let unquoted_service_paths: Vec<_> = snapshot
         .get("service_exposure")
@@ -578,13 +588,19 @@ fn build_report(snapshot: &Value) -> Value {
         "success": true,
         "collector": "axios_user_exposure_audit",
         "execution_context": snapshot.get("execution_context").cloned().unwrap_or(Value::Null),
-        "collection_status": snapshot.get("collection_status").cloned().unwrap_or_else(|| json!("unknown")),
+        "collection_status": if findings_truncated || source_truncated { json!("partial") } else { snapshot.get("collection_status").cloned().unwrap_or_else(|| json!("unknown")) },
         "collection_errors": snapshot.get("collection_errors").cloned().unwrap_or_else(|| json!([])),
+        "truncation": {
+            "findings_truncated": findings_truncated,
+            "source_truncated": source_truncated,
+            "findings_omitted": total_findings - findings.len()
+        },
         "limits": snapshot.get("limits").cloned().unwrap_or_else(|| json!({})),
         "declared_limits": {
             "max_services": MAX_SERVICES,
             "max_tasks": MAX_TASKS,
-            "max_path_directories": MAX_PATH_DIRECTORIES
+            "max_path_directories": MAX_PATH_DIRECTORIES,
+            "max_findings": 200
         },
         "operating_system": snapshot.get("operating_system").cloned().unwrap_or(Value::Null),
         "installed_hotfixes": snapshot.get("installed_hotfixes").cloned().unwrap_or_else(|| json!([])),
@@ -596,7 +612,8 @@ fn build_report(snapshot: &Value) -> Value {
             "service_exposure_items": snapshot.get("service_exposure").and_then(Value::as_array).map_or(0, Vec::len),
             "scheduled_task_exposure_items": snapshot.get("scheduled_task_exposure").and_then(Value::as_array).map_or(0, Vec::len),
             "machine_path_exposure_items": snapshot.get("machine_path_exposure").and_then(Value::as_array).map_or(0, Vec::len),
-            "findings": findings.len()
+            "findings": findings.len(),
+            "findings_before_limit": total_findings
         },
         "findings": findings
     })
@@ -648,6 +665,38 @@ mod tests {
         assert!(!has_broad_write_acl(&json!({
             "broad_write_acl": []
         })));
+    }
+
+    #[test]
+    fn finding_cap_keeps_disabled_uac_and_reports_omissions() {
+        let directories: Vec<Value> = (0..201)
+            .map(|index| json!({"path": format!("C:\\Path{index}"), "broad_write_acl": [{}]}))
+            .collect();
+        let report = build_report(&json!({
+            "success": true,
+            "collection_status": "complete",
+            "machine_path_exposure": directories,
+            "uac": { "enable_lua": 0 }
+        }));
+
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["findings_omitted"], 2);
+        assert_eq!(report["summary"]["findings"], 200);
+        assert_eq!(
+            report["findings"][0]["title"],
+            "User Account Control is disabled"
+        );
+    }
+
+    #[test]
+    fn source_limit_downgrades_complete_collection_status() {
+        let report = build_report(&json!({
+            "success": true,
+            "collection_status": "complete",
+            "limits": {"services_truncated": true}
+        }));
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["source_truncated"], true);
     }
 
     #[test]
