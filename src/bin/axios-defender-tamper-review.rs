@@ -416,7 +416,10 @@ mod tests {
 
         assert_eq!(report["collection_status"], "partial");
         assert_eq!(report["truncation"]["findings_omitted"], 1);
-        assert_eq!(report["sensitive_configuration_changes"][0]["priority"], "high");
+        assert_eq!(
+            report["sensitive_configuration_changes"][0]["priority"],
+            "high"
+        );
     }
 
     #[test]
