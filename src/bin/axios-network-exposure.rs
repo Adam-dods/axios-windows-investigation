@@ -160,6 +160,8 @@ fn build_report(live: &LiveActivity, integrity: &ProcessIntegrity, max_endpoints
         "schema_version": 1,
         "collector": "axios_network_exposure",
         "success": true,
+        "collection_status": if truncated { "partial" } else { "complete" },
+        "truncation": { "listening_endpoints_truncated": truncated },
         "limits": {
             "max_endpoints": max_endpoints,
             "listening_endpoints_observed": total_listeners,
@@ -485,6 +487,30 @@ mod tests {
         );
         assert_eq!(report["summary"]["context"], 1);
         assert_eq!(report["summary"]["needs_review"], 0);
+        assert_eq!(report["collection_status"], "complete");
+    }
+
+    #[test]
+    fn capped_listener_inventory_is_partial() {
+        let live = LiveActivity {
+            tcp_endpoints: vec![
+                endpoint("0.0.0.0", 8080, "tcp", "Listen"),
+                endpoint("0.0.0.0", 3389, "tcp", "Listen"),
+            ],
+            udp_endpoints: Vec::new(),
+        };
+
+        let report = build_report(
+            &live,
+            &ProcessIntegrity {
+                artifacts: Vec::new(),
+            },
+            1,
+        );
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["listening_endpoints_truncated"], true);
+        assert_eq!(report["limits"]["listening_endpoints_observed"], 2);
+        assert_eq!(report["summary"]["listeners"], 1);
     }
 
     #[test]
