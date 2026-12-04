@@ -500,7 +500,13 @@ mod tests {
             udp_endpoints: Vec::new(),
         };
 
-        let report = build_report(&live, &ProcessIntegrity { artifacts: Vec::new() }, 1);
+        let report = build_report(
+            &live,
+            &ProcessIntegrity {
+                artifacts: Vec::new(),
+            },
+            1,
+        );
         assert_eq!(report["collection_status"], "partial");
         assert_eq!(report["truncation"]["listening_endpoints_truncated"], true);
         assert_eq!(report["limits"]["listening_endpoints_observed"], 2);
