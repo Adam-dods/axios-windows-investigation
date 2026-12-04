@@ -92,6 +92,9 @@ pub fn compare_baseline_to_snapshot_file(
     snapshot_path: impl AsRef<Path>,
 ) -> Result<Comparison> {
     let baseline = load(baseline_path)?;
+    if !verify(&baseline).valid {
+        anyhow::bail!("baseline snapshot SHA-256 mismatch; comparison cannot be trusted");
+    }
 
     let snapshot_data = std::fs::read_to_string(snapshot_path.as_ref())
         .with_context(|| format!("failed to read {}", snapshot_path.as_ref().display()))?;
@@ -169,5 +172,27 @@ mod tests {
         });
 
         assert_eq!(hash_snapshot(&snapshot), hash_snapshot(&snapshot));
+    }
+
+    #[test]
+    fn comparison_rejects_tampered_baseline() {
+        let mut baseline = create(json!({"secure_boot": true}));
+        baseline.snapshot["secure_boot"] = json!(false);
+
+        let dir = std::env::temp_dir().join(format!(
+            "axios-baseline-integrity-{}-{}",
+            std::process::id(),
+            Utc::now().timestamp_nanos_opt().unwrap()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let baseline_path = dir.join("baseline.json");
+        let snapshot_path = dir.join("snapshot.json");
+        std::fs::write(&baseline_path, serde_json::to_vec(&baseline).unwrap()).unwrap();
+        std::fs::write(&snapshot_path, br#"{"secure_boot":false}"#).unwrap();
+
+        let error = compare_baseline_to_snapshot_file(&baseline_path, &snapshot_path).unwrap_err();
+        assert!(error.to_string().contains("SHA-256 mismatch"));
+
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }
