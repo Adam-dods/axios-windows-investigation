@@ -48,6 +48,9 @@ fn main() -> Result<()> {
         .cloned()
         .unwrap_or_default();
     let services = firewall["services"].as_array().cloned().unwrap_or_default();
+    let rules_truncated = firewall["inbound_allow_rules_truncated"]
+        .as_bool()
+        .unwrap_or(false);
 
     let enabled_firewall_profiles = profiles
         .iter()
@@ -60,20 +63,22 @@ fn main() -> Result<()> {
         .count();
 
     let source_artifacts = input["artifacts"].as_array().cloned().unwrap_or_default();
-    let reviewable: Vec<Value> = source_artifacts
+    let reviewable: Vec<(Value, u16)> = source_artifacts
         .into_iter()
         .filter(|artifact| text(artifact.get("classification")) == "needs_review")
-        .filter(|artifact| artifact.get("local_port").and_then(Value::as_u64).is_some())
-        .collect();
+        .map(|artifact| {
+            let port = listener_port(&artifact)?;
+            Ok((artifact, port))
+        })
+        .collect::<Result<_>>()?;
 
     let mut artifacts = Vec::new();
     let mut context_count = 0_u64;
     let mut needs_review_count = 0_u64;
     let mut rule_match_count = 0_u64;
 
-    for endpoint in reviewable {
+    for (endpoint, port) in reviewable {
         let protocol = text(endpoint.get("protocol")).to_lowercase();
-        let port = endpoint["local_port"].as_u64().unwrap_or_default() as u16;
         let service_role = text(endpoint.get("service_role"));
         let service_name = system_service_for(port, &service_role);
 
@@ -102,32 +107,28 @@ fn main() -> Result<()> {
             .cloned()
             .unwrap_or(Value::Null);
 
-        let (classification, reason) = if collection_error.is_some() {
-            ("needs_review", "firewall_correlation_unavailable")
-        } else if default_inbound_allow_profiles > 0 {
-            (
-                "needs_review",
-                "an_enabled_firewall_profile_uses_default_inbound_allow",
-            )
-        } else if !matching_rules.is_empty() {
+        let (classification, reason) = classify_listener(
+            collection_error.is_none(),
+            default_inbound_allow_profiles,
+            matching_rules.len(),
+            rules_truncated,
+        );
+        if !matching_rules.is_empty()
+            && collection_error.is_none()
+            && default_inbound_allow_profiles == 0
+        {
             rule_match_count += 1;
-            (
-                "needs_review",
-                "enabled_inbound_allow_rule_matches_listener",
-            )
-        } else {
+        }
+        if classification == "context" {
             context_count += 1;
-            (
-                "context",
-                "listener_has_no_matching_enabled_inbound_allow_rule",
-            )
-        };
+        }
 
         let risk_level = firewall_risk_level(
             collection_error.is_none(),
             default_inbound_allow_profiles,
             matching_rules.len(),
             externally_reachable,
+            rules_truncated,
         );
 
         if classification == "needs_review" {
@@ -162,11 +163,14 @@ fn main() -> Result<()> {
             "schema_version": 1,
             "collector": "axios_network_service_review",
             "success": collection_error.is_none(),
+            "collection_status": if collection_error.is_some() { "failed" } else if rules_truncated { "partial" } else { "complete" },
             "collection_error": collection_error,
+            "truncation": { "inbound_allow_rules_truncated": rules_truncated },
             "collection": {
                 "firewall_collection_elapsed_ms": firewall_collection_elapsed_ms,
                 "firewall_profiles_collected": profiles.len(),
                 "inbound_allow_rules_collected": rules.len(),
+                "inbound_allow_rules_total": firewall["inbound_allow_rules_total"],
                 "system_services_collected": services.len()
             },
             "summary": {
@@ -238,6 +242,7 @@ fn firewall_risk_level(
     default_inbound_allow_profiles: usize,
     matching_rule_count: usize,
     externally_reachable: bool,
+    rules_truncated: bool,
 ) -> &'static str {
     if !collection_available {
         "unknown"
@@ -247,8 +252,32 @@ fn firewall_risk_level(
         "medium"
     } else if matching_rule_count > 0 {
         "low"
+    } else if rules_truncated {
+        "unknown"
     } else {
         "informational"
+    }
+}
+
+fn classify_listener(
+    collection_available: bool,
+    default_inbound_allow_profiles: usize,
+    matching_rule_count: usize,
+    rules_truncated: bool,
+) -> (&'static str, &'static str) {
+    if !collection_available {
+        ("needs_review", "firewall_correlation_unavailable")
+    } else if default_inbound_allow_profiles > 0 {
+        (
+            "needs_review",
+            "an_enabled_firewall_profile_uses_default_inbound_allow",
+        )
+    } else if matching_rule_count > 0 {
+        ("needs_review", "enabled_inbound_allow_rule_matches_listener")
+    } else if rules_truncated {
+        ("needs_review", "firewall_rule_inventory_truncated")
+    } else {
+        ("context", "listener_has_no_matching_enabled_inbound_allow_rule")
     }
 }
 
@@ -257,6 +286,14 @@ fn validate_success(report: &Value, name: &str) -> Result<()> {
         bail!("{name} report must explicitly declare success=true");
     }
     Ok(())
+}
+
+fn listener_port(artifact: &Value) -> Result<u16> {
+    let port = artifact.get("local_port").and_then(Value::as_u64);
+    match port.and_then(|value| u16::try_from(value).ok()) {
+        Some(port) if port > 0 => Ok(port),
+        _ => bail!("network exposure listener has an invalid local_port"),
+    }
 }
 
 fn system_service_for(port: u16, service_role: &str) -> Option<String> {
@@ -419,6 +456,8 @@ $services = @(
 [PSCustomObject]@{
     profiles = $profiles
     inbound_allow_rules = $rules
+    inbound_allow_rules_total = $candidateRules.Count
+    inbound_allow_rules_truncated = $candidateRules.Count -gt $Limit
     services = $services
 } | ConvertTo-Json -Depth 8 -Compress
 "#
@@ -448,6 +487,13 @@ mod tests {
         assert!(validate_success(&json!({"success": false}), "network").is_err());
         assert!(validate_success(&json!({}), "network").is_err());
         assert!(validate_success(&json!({"success": true}), "network").is_ok());
+    }
+
+    #[test]
+    fn invalid_listener_port_cannot_wrap_into_another_service() {
+        assert!(listener_port(&json!({"local_port": 65581})).is_err());
+        assert!(listener_port(&json!({"local_port": null})).is_err());
+        assert_eq!(listener_port(&json!({"local_port": 445})).unwrap(), 445);
     }
 
     #[test]
@@ -506,11 +552,24 @@ mod tests {
 
     #[test]
     fn firewall_risk_level_explains_exposure_context() {
-        assert_eq!(firewall_risk_level(false, 0, 0, false), "unknown");
-        assert_eq!(firewall_risk_level(true, 1, 0, false), "high");
-        assert_eq!(firewall_risk_level(true, 0, 1, true), "medium");
-        assert_eq!(firewall_risk_level(true, 0, 1, false), "low");
-        assert_eq!(firewall_risk_level(true, 0, 0, false), "informational");
+        assert_eq!(firewall_risk_level(false, 0, 0, false, false), "unknown");
+        assert_eq!(firewall_risk_level(true, 1, 0, false, false), "high");
+        assert_eq!(firewall_risk_level(true, 0, 1, true, false), "medium");
+        assert_eq!(firewall_risk_level(true, 0, 1, false, false), "low");
+        assert_eq!(firewall_risk_level(true, 0, 0, false, false), "informational");
+        assert_eq!(firewall_risk_level(true, 0, 0, false, true), "unknown");
+    }
+
+    #[test]
+    fn truncated_rule_inventory_does_not_clear_unmatched_listener() {
+        assert_eq!(
+            classify_listener(true, 0, 0, true),
+            ("needs_review", "firewall_rule_inventory_truncated")
+        );
+        assert_eq!(
+            classify_listener(true, 0, 0, false),
+            ("context", "listener_has_no_matching_enabled_inbound_allow_rule")
+        );
     }
 
     #[test]
