@@ -674,7 +674,10 @@ mod tests {
         assert_eq!(report["collection_status"], "partial");
         assert_eq!(report["truncation"]["findings_omitted"], 2);
         assert_eq!(report["summary"]["findings"], 200);
-        assert_eq!(report["findings"][0]["title"], "User Account Control is disabled");
+        assert_eq!(
+            report["findings"][0]["title"],
+            "User Account Control is disabled"
+        );
     }
 
     #[test]
