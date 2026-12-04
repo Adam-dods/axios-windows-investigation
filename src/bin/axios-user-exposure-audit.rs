@@ -561,6 +561,13 @@ fn build_report(snapshot: &Value) -> Value {
 
     let total_findings = findings.len();
     let findings_truncated = total_findings > 200;
+    let source_truncated = [
+        "services_truncated",
+        "tasks_truncated",
+        "path_directories_truncated",
+    ]
+    .iter()
+    .any(|name| snapshot["limits"][*name].as_bool() == Some(true));
     findings.truncate(200);
     let unquoted_service_paths: Vec<_> = snapshot
         .get("service_exposure")
@@ -581,10 +588,11 @@ fn build_report(snapshot: &Value) -> Value {
         "success": true,
         "collector": "axios_user_exposure_audit",
         "execution_context": snapshot.get("execution_context").cloned().unwrap_or(Value::Null),
-        "collection_status": if findings_truncated { json!("partial") } else { snapshot.get("collection_status").cloned().unwrap_or_else(|| json!("unknown")) },
+        "collection_status": if findings_truncated || source_truncated { json!("partial") } else { snapshot.get("collection_status").cloned().unwrap_or_else(|| json!("unknown")) },
         "collection_errors": snapshot.get("collection_errors").cloned().unwrap_or_else(|| json!([])),
         "truncation": {
             "findings_truncated": findings_truncated,
+            "source_truncated": source_truncated,
             "findings_omitted": total_findings - findings.len()
         },
         "limits": snapshot.get("limits").cloned().unwrap_or_else(|| json!({})),
@@ -678,6 +686,17 @@ mod tests {
             report["findings"][0]["title"],
             "User Account Control is disabled"
         );
+    }
+
+    #[test]
+    fn source_limit_downgrades_complete_collection_status() {
+        let report = build_report(&json!({
+            "success": true,
+            "collection_status": "complete",
+            "limits": {"services_truncated": true}
+        }));
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["source_truncated"], true);
     }
 
     #[test]
