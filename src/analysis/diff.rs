@@ -58,20 +58,15 @@ const VOLATILE_PATH_PREFIXES: &[&str] = &[".processes[", "$.live_activity.", "$.
 
 pub fn compare(before: &Value, after: &Value) -> Comparison {
     let mut changes = Vec::new();
-    compare_value("$", before, after, &mut changes);
+    compare_value("$", before, after, &mut changes, false);
 
     comparison_from_changes(changes)
 }
 
 pub fn compare_stable(before: &Value, after: &Value) -> Comparison {
-    let mut result = compare(before, after);
-
-    result.changes.retain(|change| {
-        !is_volatile_change_path(&change.path)
-            && !change.path.starts_with("$.core_snapshot.network")
-    });
-
-    comparison_from_changes(result.changes)
+    let mut changes = Vec::new();
+    compare_value("$", before, after, &mut changes, true);
+    comparison_from_changes(changes)
 }
 
 pub fn is_volatile_change_path(path: &str) -> bool {
@@ -80,7 +75,21 @@ pub fn is_volatile_change_path(path: &str) -> bool {
         .any(|prefix| path.contains(prefix))
         || VOLATILE_PATH_SEGMENTS
             .iter()
-            .any(|segment| path.contains(segment))
+            .any(|segment| {
+                path.match_indices(segment).any(|(start, _)| {
+                    matches!(
+                        path.as_bytes().get(start + segment.len()).copied(),
+                        None | Some(b'.' | b'[')
+                    )
+                })
+            })
+}
+
+fn is_stable_excluded_path(path: &str) -> bool {
+    is_volatile_change_path(path)
+        || path == "$.core_snapshot.network"
+        || path.starts_with("$.core_snapshot.network.")
+        || path.starts_with("$.core_snapshot.network[")
 }
 
 fn comparison_from_changes(changes: Vec<Change>) -> Comparison {
@@ -130,7 +139,17 @@ pub fn compare_files(
     Ok(compare(&before, &after))
 }
 
-fn compare_value(path: &str, before: &Value, after: &Value, changes: &mut Vec<Change>) {
+fn compare_value(
+    path: &str,
+    before: &Value,
+    after: &Value,
+    changes: &mut Vec<Change>,
+    stable: bool,
+) {
+    if stable && is_stable_excluded_path(path) {
+        return;
+    }
+
     match (before, after) {
         (Value::Object(before_map), Value::Object(after_map)) => {
             let keys: BTreeSet<&String> = before_map.keys().chain(after_map.keys()).collect();
@@ -154,7 +173,7 @@ fn compare_value(path: &str, before: &Value, after: &Value, changes: &mut Vec<Ch
                     }),
 
                     (Some(old_value), Some(new_value)) => {
-                        compare_value(&child_path, old_value, new_value, changes);
+                        compare_value(&child_path, old_value, new_value, changes, stable);
                     }
 
                     (None, None) => {}
@@ -171,6 +190,7 @@ fn compare_value(path: &str, before: &Value, after: &Value, changes: &mut Vec<Ch
                     &before_array[index],
                     &after_array[index],
                     changes,
+                    stable,
                 );
             }
 
@@ -355,5 +375,22 @@ mod tests {
 
         assert_eq!(result.changes.len(), 1);
         assert_eq!(result.changes[0].path, "$.security_posture.uac_enabled");
+    }
+
+    #[test]
+    fn similarly_named_stable_fields_are_not_suppressed() {
+        let before = json!({
+            "timestamp_policy": "old",
+            "pid_limit": 1,
+            "core_snapshot": {"network_policy": "old"}
+        });
+        let after = json!({
+            "timestamp_policy": "new",
+            "pid_limit": 2,
+            "core_snapshot": {"network_policy": "new"}
+        });
+
+        let result = compare_stable(&before, &after);
+        assert_eq!(result.change_count, 3);
     }
 }
