@@ -16,7 +16,9 @@ Notable AXIOS changes, by calendar release. Validation results describe the pack
 - Filtered Defender event IDs at collection and exposed truncation.
 - New releases from this tag use Apache 2.0 with Commons Clause v1.0, restricting sale of AXIOS itself. Earlier releases retain their original license. This source-available license is not OSI-approved open source.
 
-**Validation:** Windows 11 user-provided run reached 42/42 with the captured run showed 11 important findings, 10 context observations, 2 collection gaps, and a partial universal file audit. A newly licensed package still requires a fresh build and Windows validation before publication.
+**Validation:** The published Kali-built CMD was tested on Windows 11. The Administrator run reached 42/42 stages and reported 11 important findings, 10 context observations, 2 collection gaps, and a partial universal file audit due to its candidate cap. These results describe one environment and do not guarantee detection accuracy or compatibility on every PC. This manually built CMD has no provenance attestation.
+
+**Published CMD SHA-256:** `a4a02b560f1ce42735f5298552f36c2a745f8696510b1579d33aceeb806d278c`.
 
 ---
 
