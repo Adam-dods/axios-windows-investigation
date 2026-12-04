@@ -82,15 +82,21 @@ fn main() -> Result<()> {
         let service_role = text(endpoint.get("service_role"));
         let service_name = system_service_for(port, &service_role);
 
-        let matching_rules: Vec<Value> = rules
-            .iter()
-            .filter(|rule| {
-                protocol_matches(&text(rule.get("protocol")), &protocol)
-                    && port_matches(&text(rule.get("local_port")), port)
-            })
-            .take(24)
-            .cloned()
-            .collect();
+        let mut matching_rules = Vec::new();
+        let mut unresolved_port_keyword_rules = 0_usize;
+        for rule in &rules {
+            if !protocol_matches(&text(rule.get("protocol")), &protocol) {
+                continue;
+            }
+            let rule_ports = port_spec(rule.get("local_port"));
+            if port_matches(&rule_ports, port) {
+                if matching_rules.len() < 24 {
+                    matching_rules.push(rule.clone());
+                }
+            } else if has_unresolved_port_keyword(&rule_ports) {
+                unresolved_port_keyword_rules += 1;
+            }
+        }
 
         let externally_reachable = endpoint
             .get("externally_reachable")
@@ -112,6 +118,7 @@ fn main() -> Result<()> {
             default_inbound_allow_profiles,
             matching_rules.len(),
             rules_truncated,
+            unresolved_port_keyword_rules,
         );
         if !matching_rules.is_empty()
             && collection_error.is_none()
@@ -129,6 +136,7 @@ fn main() -> Result<()> {
             matching_rules.len(),
             externally_reachable,
             rules_truncated,
+            unresolved_port_keyword_rules,
         );
 
         if classification == "needs_review" {
@@ -149,7 +157,9 @@ fn main() -> Result<()> {
                 "externally_reachable": externally_reachable,
                 "enabled_firewall_profile_count": enabled_firewall_profiles,
                 "default_inbound_allow_profile_count": default_inbound_allow_profiles,
-                "matching_inbound_allow_rule_count": matching_rules.len()
+                "matching_inbound_allow_rule_count": matching_rules.len(),
+                "unresolved_port_keyword_rule_count": unresolved_port_keyword_rules,
+                "firewall_rule_scope_confirmed": false
             },
             "process": endpoint.get("process").cloned().unwrap_or(Value::Null),
             "matching_inbound_allow_rules": matching_rules,
@@ -195,6 +205,19 @@ fn text(value: Option<&Value>) -> String {
         .unwrap_or_default()
         .trim()
         .to_string()
+}
+
+fn port_spec(value: Option<&Value>) -> String {
+    match value {
+        Some(Value::String(ports)) => ports.trim().to_string(),
+        Some(Value::Array(ports)) => ports
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::trim)
+            .collect::<Vec<_>>()
+            .join(","),
+        _ => String::new(),
+    }
 }
 
 fn truthy(value: Option<&Value>) -> bool {
@@ -243,6 +266,7 @@ fn firewall_risk_level(
     matching_rule_count: usize,
     externally_reachable: bool,
     rules_truncated: bool,
+    unresolved_port_keyword_rules: usize,
 ) -> &'static str {
     if !collection_available {
         "unknown"
@@ -252,7 +276,7 @@ fn firewall_risk_level(
         "medium"
     } else if matching_rule_count > 0 {
         "low"
-    } else if rules_truncated {
+    } else if rules_truncated || unresolved_port_keyword_rules > 0 {
         "unknown"
     } else {
         "informational"
@@ -264,6 +288,7 @@ fn classify_listener(
     default_inbound_allow_profiles: usize,
     matching_rule_count: usize,
     rules_truncated: bool,
+    unresolved_port_keyword_rules: usize,
 ) -> (&'static str, &'static str) {
     if !collection_available {
         ("needs_review", "firewall_correlation_unavailable")
@@ -275,10 +300,12 @@ fn classify_listener(
     } else if matching_rule_count > 0 {
         (
             "needs_review",
-            "enabled_inbound_allow_rule_matches_listener",
+            "enabled_inbound_allow_rule_port_protocol_candidate",
         )
     } else if rules_truncated {
         ("needs_review", "firewall_rule_inventory_truncated")
+    } else if unresolved_port_keyword_rules > 0 {
+        ("needs_review", "firewall_port_keyword_requires_review")
     } else {
         (
             "context",
@@ -317,16 +344,15 @@ fn protocol_matches(rule_protocol: &str, endpoint_protocol: &str) -> bool {
         || rule == "any"
         || rule == "256"
         || rule == endpoint_protocol.to_ascii_lowercase()
+        || matches!((rule.as_str(), endpoint_protocol), ("6", "tcp") | ("17", "udp"))
 }
 
 fn port_matches(rule_ports: &str, endpoint_port: u16) -> bool {
     let ports = rule_ports.trim();
 
-    if ports.is_empty()
-        || ports.eq_ignore_ascii_case("any")
-        || ports == "*"
-        || ports.eq_ignore_ascii_case("rpc")
-    {
+    if ports.split(',').any(|port| {
+        port.trim().eq_ignore_ascii_case("any") || port.trim() == "*"
+    }) {
         return true;
     }
 
@@ -346,6 +372,22 @@ fn port_matches(rule_ports: &str, endpoint_port: u16) -> bool {
             .parse::<u16>()
             .ok()
             .is_some_and(|port| port == endpoint_port)
+    })
+}
+
+fn has_unresolved_port_keyword(rule_ports: &str) -> bool {
+    if rule_ports.trim().is_empty() {
+        return true;
+    }
+    rule_ports.split(',').any(|entry| {
+        let entry = entry.trim();
+        if entry.is_empty() || entry.eq_ignore_ascii_case("any") || entry == "*" {
+            return false;
+        }
+        if let Some((start, end)) = entry.split_once('-') {
+            return start.trim().parse::<u16>().is_err() || end.trim().parse::<u16>().is_err();
+        }
+        entry.parse::<u16>().is_err()
     })
 }
 
@@ -558,37 +600,51 @@ mod tests {
 
     #[test]
     fn firewall_risk_level_explains_exposure_context() {
-        assert_eq!(firewall_risk_level(false, 0, 0, false, false), "unknown");
-        assert_eq!(firewall_risk_level(true, 1, 0, false, false), "high");
-        assert_eq!(firewall_risk_level(true, 0, 1, true, false), "medium");
-        assert_eq!(firewall_risk_level(true, 0, 1, false, false), "low");
+        assert_eq!(firewall_risk_level(false, 0, 0, false, false, 0), "unknown");
+        assert_eq!(firewall_risk_level(true, 1, 0, false, false, 0), "high");
+        assert_eq!(firewall_risk_level(true, 0, 1, true, false, 0), "medium");
+        assert_eq!(firewall_risk_level(true, 0, 1, false, false, 0), "low");
         assert_eq!(
-            firewall_risk_level(true, 0, 0, false, false),
+            firewall_risk_level(true, 0, 0, false, false, 0),
             "informational"
         );
-        assert_eq!(firewall_risk_level(true, 0, 0, false, true), "unknown");
+        assert_eq!(firewall_risk_level(true, 0, 0, false, true, 0), "unknown");
+        assert_eq!(firewall_risk_level(true, 0, 0, false, false, 1), "unknown");
     }
 
     #[test]
     fn truncated_rule_inventory_does_not_clear_unmatched_listener() {
         assert_eq!(
-            classify_listener(true, 0, 0, true),
+            classify_listener(true, 0, 0, true, 0),
             ("needs_review", "firewall_rule_inventory_truncated")
         );
         assert_eq!(
-            classify_listener(true, 0, 0, false),
+            classify_listener(true, 0, 0, false, 0),
             (
                 "context",
                 "listener_has_no_matching_enabled_inbound_allow_rule"
             )
+        );
+        assert_eq!(
+            classify_listener(true, 0, 0, false, 1),
+            ("needs_review", "firewall_port_keyword_requires_review")
         );
     }
 
     #[test]
     fn port_match_handles_any_single_and_ranges() {
         assert!(port_matches("Any", 445));
+        assert!(port_matches("80,Any", 445));
         assert!(port_matches("80,135,139-140", 139));
         assert!(!port_matches("80,135,139-140", 445));
+        assert!(!port_matches("", 445));
+        assert!(!port_matches("RPC", 445));
+        assert!(!port_matches("RPCEPMap", 445));
+        assert!(has_unresolved_port_keyword("80,RPC"));
+        assert!(has_unresolved_port_keyword(""));
+        assert!(!has_unresolved_port_keyword("80,135,139-140"));
+        assert_eq!(port_spec(Some(&json!(["80", "443"]))), "80,443");
+        assert!(port_matches(&port_spec(Some(&json!(["80", "443"]))), 443));
     }
 
     #[test]
@@ -596,6 +652,9 @@ mod tests {
         assert!(protocol_matches("TCP", "tcp"));
         assert!(protocol_matches("256", "udp"));
         assert!(!protocol_matches("UDP", "tcp"));
+        assert!(protocol_matches("6", "tcp"));
+        assert!(protocol_matches("17", "udp"));
+        assert!(!protocol_matches("17", "tcp"));
     }
 
     #[test]
