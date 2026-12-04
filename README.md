@@ -10,7 +10,7 @@
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#quick-start)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#why-rust)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](#public-commands)
-[![License](https://img.shields.io/badge/License-Apache_2.0-green?style=for-the-badge)](#license)
+[![License](https://img.shields.io/badge/License-Source_Available-orange?style=for-the-badge)](#license)
 
 > *A missing signal is not a clean system. An unverified observation is not a confirmed threat.*
 > *AXIOS is built around that distinction.*
@@ -346,7 +346,7 @@ Build directories, investigation results, credentials, dumps, packet captures, k
 
 ## Release
 
-AXIOS uses calendar releases. The current stable [v2026.11.28](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) was published 28 November 2026 for Windows as `axios-windows-investigation.cmd` plus a `.sha256` file. Rust package metadata still reads `2026.9.27`; the GitHub tag identifies this distribution. The [first stable release](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) was published 1 October 2026.
+AXIOS uses calendar releases. The current stable [v2026.11.28](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.11.28) was published 28 November 2026 for Windows as `axios-windows-investigation.cmd` plus a `.sha256` file. The GitHub tag identifies this distribution. The [first stable release](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) was published 1 October 2026.
 
 ### GitHub-built candidate provenance
 
@@ -377,6 +377,6 @@ See [Contributing.md](Contributing.md) for requirements, validation commands, co
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+The upcoming release uses Apache 2.0 with Commons Clause v1.0; see [LICENSE](LICENSE). Releases through v2026.11.28 remain Apache 2.0.
 
 Copyright © 2026 Adam-dods.

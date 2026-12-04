@@ -1,11 +1,11 @@
 [package]
 name = "axios-core"
-version = "2026.9.27"
+version = "2026.12.4"
 edition = "2021"
 description = "Windows endpoint investigation and forensic evidence correlation platform"
 repository = "https://github.com/Adam-dods/axios-windows-investigation"
 readme = "README.md"
-license = "Apache-2.0"
+license-file = "LICENSE"
 keywords = ["windows", "security", "forensics", "incident-response"]
 categories = ["command-line-utilities"]
 

@@ -4,9 +4,21 @@ Notable AXIOS changes, by calendar release. Validation results describe the pack
 
 | Release | Date | Summary |
 |---|---|---|
+| [2026.12.04](#20261204--non-resale-license-and-investigation-fixes) | 2026-12-04 | Firewall correlation fixes, bounded evidence accuracy, Defender event filtering; source-available license condition |
 | [2026.11.28](#20261128--administrator-reliability-and-evidence-precision) | 2026-11-28 | Bounded Administrator audit, visible report gaps, corrected boot evidence, full Windows smoke |
 | [2026.11.23](#20261123--single-file-windows-cmd) | 2026-11-23 | Single-file self-extracting CMD, `axios.cmd` entry point, result cache, detection fixes |
 | [2026.9.27](#2026927--first-stable-release) | 2026-10-01 | First stable release: 42-stage investigation, 46 executables |
+
+## [2026.12.04] — Non-resale license and investigation fixes
+
+- Corrected firewall RPC and unresolved port handling; such rules stay under review.
+- Preserved critical findings and reported evidence gaps when collection caps are reached.
+- Filtered Defender event IDs at collection and exposed truncation.
+- New releases from this tag use Apache 2.0 with Commons Clause v1.0, restricting sale of AXIOS itself. Earlier releases retain their original license. This source-available license is not OSI-approved open source.
+
+**Validation:** Windows 11 user-provided run reached 42/42 with the captured run showed 11 important findings, 10 context observations, 2 collection gaps, and a partial universal file audit. A newly licensed package still requires a fresh build and Windows validation before publication.
+
+---
 
 ---
 
