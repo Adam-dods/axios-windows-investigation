@@ -25,6 +25,7 @@ fn main() -> Result<()> {
     .context("network exposure input is not valid JSON")?;
 
     validate_success(&input, "network exposure")?;
+    let network_exposure_partial = input["collection_status"] == "partial";
 
     let firewall_collection_started = Instant::now();
 
@@ -173,9 +174,16 @@ fn main() -> Result<()> {
             "schema_version": 1,
             "collector": "axios_network_service_review",
             "success": collection_error.is_none(),
-            "collection_status": if collection_error.is_some() { "failed" } else if rules_truncated { "partial" } else { "complete" },
+            "collection_status": report_collection_status(
+                collection_error.is_some(),
+                rules_truncated,
+                network_exposure_partial
+            ),
             "collection_error": collection_error,
-            "truncation": { "inbound_allow_rules_truncated": rules_truncated },
+            "truncation": {
+                "inbound_allow_rules_truncated": rules_truncated,
+                "network_exposure_partial": network_exposure_partial
+            },
             "collection": {
                 "firewall_collection_elapsed_ms": firewall_collection_elapsed_ms,
                 "firewall_profiles_collected": profiles.len(),
@@ -205,6 +213,20 @@ fn text(value: Option<&Value>) -> String {
         .unwrap_or_default()
         .trim()
         .to_string()
+}
+
+fn report_collection_status(
+    firewall_failed: bool,
+    rules_truncated: bool,
+    network_exposure_partial: bool,
+) -> &'static str {
+    if firewall_failed {
+        "failed"
+    } else if rules_truncated || network_exposure_partial {
+        "partial"
+    } else {
+        "complete"
+    }
 }
 
 fn port_spec(value: Option<&Value>) -> String {
@@ -539,6 +561,13 @@ mod tests {
         assert!(validate_success(&json!({"success": false}), "network").is_err());
         assert!(validate_success(&json!({}), "network").is_err());
         assert!(validate_success(&json!({"success": true}), "network").is_ok());
+    }
+
+    #[test]
+    fn partial_network_exposure_keeps_service_review_partial() {
+        assert_eq!(report_collection_status(false, false, true), "partial");
+        assert_eq!(report_collection_status(false, false, false), "complete");
+        assert_eq!(report_collection_status(true, false, true), "failed");
     }
 
     #[test]
