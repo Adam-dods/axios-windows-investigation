@@ -491,7 +491,7 @@ fn redact_command_line(command_line: &str) -> String {
     let mut parts = Vec::new();
     let mut redact_next = false;
 
-    for part in command_line.split_whitespace() {
+    for part in command_line_tokens(command_line) {
         let lower = part.to_ascii_lowercase();
 
         if redact_next {
@@ -500,29 +500,14 @@ fn redact_command_line(command_line: &str) -> String {
             continue;
         }
 
-        if [
-            "-password",
-            "--password",
-            "-token",
-            "--token",
-            "-apikey",
-            "--apikey",
-            "-secret",
-            "--secret",
-        ]
-        .contains(&lower.as_str())
-        {
+        if is_secret_option(&lower) {
             parts.push(part.to_string());
             redact_next = true;
             continue;
         }
 
-        if ["password=", "token=", "apikey=", "secret="]
-            .iter()
-            .any(|prefix| lower.starts_with(prefix))
-        {
-            let key = part.split('=').next().unwrap_or("secret");
-            parts.push(format!("{key}=<redacted>"));
+        if let Some(index) = secret_assignment_separator(&lower) {
+            parts.push(format!("{}<redacted>", &part[..=index]));
             continue;
         }
 
@@ -530,6 +515,52 @@ fn redact_command_line(command_line: &str) -> String {
     }
 
     parts.join(" ")
+}
+
+fn command_line_tokens(command_line: &str) -> Vec<&str> {
+    let mut tokens = Vec::new();
+    let mut start = None;
+    let mut quoted = false;
+    let mut backslashes = 0;
+
+    for (index, ch) in command_line.char_indices() {
+        if ch.is_whitespace() && !quoted {
+            if let Some(begin) = start.take() {
+                tokens.push(&command_line[begin..index]);
+            }
+        } else {
+            start.get_or_insert(index);
+            if ch == '"' && backslashes % 2 == 0 {
+                quoted = !quoted;
+            }
+        }
+        backslashes = if ch == '\\' { backslashes + 1 } else { 0 };
+    }
+
+    if let Some(begin) = start {
+        tokens.push(&command_line[begin..]);
+    }
+    tokens
+}
+
+fn is_secret_option(value: &str) -> bool {
+    value
+        .strip_prefix("--")
+        .or_else(|| value.strip_prefix('-'))
+        .is_some_and(is_secret_key)
+}
+
+fn secret_assignment_separator(value: &str) -> Option<usize> {
+    let index = value.find(['=', ':'])?;
+    let key = value[..index]
+        .strip_prefix("--")
+        .or_else(|| value[..index].strip_prefix('-'))
+        .unwrap_or(&value[..index]);
+    is_secret_key(key).then_some(index)
+}
+
+fn is_secret_key(value: &str) -> bool {
+    matches!(value, "password" | "token" | "apikey" | "secret")
 }
 
 fn sha256_file(path: &Path) -> Result<String> {
@@ -616,6 +647,25 @@ mod tests {
     fn password_value_is_redacted() {
         let redacted = redact_command_line("tool.exe --password hunter2 --mode test");
         assert_eq!(redacted, "tool.exe --password <redacted> --mode test");
+    }
+
+    #[test]
+    fn secret_assignments_and_quoted_values_are_redacted() {
+        let redacted = redact_command_line(
+            r#"tool.exe --password="two words" -TOKEN:abc apikey=xyz --secret "more words" --mode test"#,
+        );
+        assert_eq!(
+            redacted,
+            "tool.exe --password=<redacted> -TOKEN:<redacted> apikey=<redacted> --secret <redacted> --mode test"
+        );
+    }
+
+    #[test]
+    fn unterminated_quoted_secret_redacts_the_remainder() {
+        assert_eq!(
+            redact_command_line("tool.exe --token \"private value --mode test"),
+            "tool.exe --token <redacted>"
+        );
     }
 
     #[test]
