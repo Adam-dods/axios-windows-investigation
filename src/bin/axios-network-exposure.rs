@@ -607,8 +607,7 @@ mod tests {
             );
             assert_eq!(report["summary"]["needs_review"], 0, "{address}");
             assert_eq!(
-                report["artifacts"][0]["exposure_scope"],
-                "loopback_only",
+                report["artifacts"][0]["exposure_scope"], "loopback_only",
                 "{address}"
             );
         }
