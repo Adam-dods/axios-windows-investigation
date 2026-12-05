@@ -6,6 +6,7 @@ use std::path::Path;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
+    net::IpAddr,
     path::PathBuf,
 };
 
@@ -27,6 +28,7 @@ struct Options {
 
 #[derive(Debug, Clone, Deserialize)]
 struct LiveActivity {
+    collection_status: Option<String>,
     #[serde(default)]
     tcp_endpoints: Vec<Endpoint>,
     #[serde(default)]
@@ -49,8 +51,17 @@ struct Endpoint {
 
 #[derive(Debug, Clone, Deserialize)]
 struct ProcessIntegrity {
+    collection_status: Option<String>,
+    #[serde(default)]
+    limits: ProcessLimits,
     #[serde(default)]
     artifacts: Vec<ProcessArtifact>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+struct ProcessLimits {
+    #[serde(default)]
+    processes_truncated: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -129,6 +140,9 @@ fn build_report(live: &LiveActivity, integrity: &ProcessIntegrity, max_endpoints
 
     let total_listeners = endpoints.len();
     let truncated = total_listeners > max_endpoints;
+    let live_activity_partial = live.collection_status.as_deref() == Some("partial");
+    let process_integrity_partial = integrity.collection_status.as_deref() == Some("partial")
+        || integrity.limits.processes_truncated;
     endpoints.truncate(max_endpoints);
 
     let artifacts: Vec<Value> = endpoints
@@ -160,8 +174,16 @@ fn build_report(live: &LiveActivity, integrity: &ProcessIntegrity, max_endpoints
         "schema_version": 1,
         "collector": "axios_network_exposure",
         "success": true,
-        "collection_status": if truncated { "partial" } else { "complete" },
-        "truncation": { "listening_endpoints_truncated": truncated },
+        "collection_status": if truncated || live_activity_partial || process_integrity_partial {
+            "partial"
+        } else {
+            "complete"
+        },
+        "truncation": {
+            "listening_endpoints_truncated": truncated,
+            "live_activity_partial": live_activity_partial,
+            "process_integrity_partial": process_integrity_partial
+        },
         "limits": {
             "max_endpoints": max_endpoints,
             "listening_endpoints_observed": total_listeners,
@@ -380,11 +402,29 @@ fn endpoint_sort_key(endpoint: &Endpoint) -> (String, u16, String, u32) {
 fn exposure_scope(address: &str) -> &'static str {
     let address = address.trim().to_ascii_lowercase();
 
-    if matches!(address.as_str(), "127.0.0.1" | "::1" | "localhost") {
-        "loopback_only"
-    } else if matches!(address.as_str(), "0.0.0.0" | "::" | "*") {
-        "wildcard"
-    } else if address.is_empty() {
+    if address == "localhost" {
+        return "loopback_only";
+    }
+    if address == "*" {
+        return "wildcard";
+    }
+
+    // Windows endpoint sources can wrap IPv6 addresses or append a zone ID.
+    let unwrapped = address.trim_start_matches('[').trim_end_matches(']');
+    let ip = unwrapped.split('%').next().unwrap_or(unwrapped);
+    if let Ok(ip) = ip.parse::<IpAddr>() {
+        if ip.is_loopback()
+            || matches!(ip, IpAddr::V6(v6) if v6.to_ipv4().is_some_and(|v4| v4.is_loopback()))
+        {
+            return "loopback_only";
+        }
+        if ip.is_unspecified() {
+            return "wildcard";
+        }
+        return "network_interface";
+    }
+
+    if address.is_empty() {
         "unknown"
     } else {
         "network_interface"
@@ -474,6 +514,7 @@ mod tests {
     #[test]
     fn loopback_listener_is_context() {
         let live = LiveActivity {
+            collection_status: Some("complete".to_string()),
             tcp_endpoints: vec![endpoint("127.0.0.1", 8080, "tcp", "Listen")],
             udp_endpoints: Vec::new(),
         };
@@ -481,6 +522,8 @@ mod tests {
         let report = build_report(
             &live,
             &ProcessIntegrity {
+                collection_status: Some("complete".to_string()),
+                limits: ProcessLimits::default(),
                 artifacts: Vec::new(),
             },
             32,
@@ -493,6 +536,7 @@ mod tests {
     #[test]
     fn capped_listener_inventory_is_partial() {
         let live = LiveActivity {
+            collection_status: Some("complete".to_string()),
             tcp_endpoints: vec![
                 endpoint("0.0.0.0", 8080, "tcp", "Listen"),
                 endpoint("0.0.0.0", 3389, "tcp", "Listen"),
@@ -503,6 +547,8 @@ mod tests {
         let report = build_report(
             &live,
             &ProcessIntegrity {
+                collection_status: Some("complete".to_string()),
+                limits: ProcessLimits::default(),
                 artifacts: Vec::new(),
             },
             1,
@@ -516,6 +562,7 @@ mod tests {
     #[test]
     fn externally_reachable_rdp_requires_review() {
         let live = LiveActivity {
+            collection_status: Some("complete".to_string()),
             tcp_endpoints: vec![endpoint("0.0.0.0", 3389, "tcp", "Listen")],
             udp_endpoints: Vec::new(),
         };
@@ -523,6 +570,8 @@ mod tests {
         let report = build_report(
             &live,
             &ProcessIntegrity {
+                collection_status: Some("complete".to_string()),
+                limits: ProcessLimits::default(),
                 artifacts: Vec::new(),
             },
             32,
@@ -537,6 +586,52 @@ mod tests {
     #[test]
     fn udp_endpoint_is_a_listener() {
         assert!(is_listener(&endpoint("0.0.0.0", 53, "udp", "")));
+    }
+
+    #[test]
+    fn all_ipv4_loopback_addresses_remain_local_context() {
+        for address in ["127.0.0.2", "127.255.255.254", "::ffff:127.0.0.2"] {
+            let live = LiveActivity {
+                collection_status: Some("complete".to_string()),
+                tcp_endpoints: vec![endpoint(address, 3389, "tcp", "Listen")],
+                udp_endpoints: Vec::new(),
+            };
+            let report = build_report(
+                &live,
+                &ProcessIntegrity {
+                    collection_status: Some("complete".to_string()),
+                    limits: ProcessLimits::default(),
+                    artifacts: Vec::new(),
+                },
+                32,
+            );
+            assert_eq!(report["summary"]["needs_review"], 0, "{address}");
+            assert_eq!(
+                report["artifacts"][0]["exposure_scope"], "loopback_only",
+                "{address}"
+            );
+        }
+    }
+
+    #[test]
+    fn upstream_collection_caps_remain_visible_in_derived_report() {
+        let live = LiveActivity {
+            collection_status: Some("partial".to_string()),
+            tcp_endpoints: vec![endpoint("0.0.0.0", 8080, "tcp", "Listen")],
+            udp_endpoints: Vec::new(),
+        };
+        let integrity = ProcessIntegrity {
+            collection_status: None,
+            limits: ProcessLimits {
+                processes_truncated: true,
+            },
+            artifacts: Vec::new(),
+        };
+        let report = build_report(&live, &integrity, 32);
+        assert_eq!(report["limits"]["truncated"], false);
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["truncation"]["live_activity_partial"], true);
+        assert_eq!(report["truncation"]["process_integrity_partial"], true);
     }
 
     #[test]

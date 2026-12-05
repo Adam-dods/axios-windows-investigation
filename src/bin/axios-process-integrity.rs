@@ -169,6 +169,7 @@ fn build_report(
         "schema_version": 1,
         "collector": "axios_process_integrity",
         "success": true,
+        "collection_status": if truncated { "partial" } else { "complete" },
         "signature_engine": "winverifytrust",
         "limits": {
             "max_processes": max_processes,
@@ -615,6 +616,25 @@ mod tests {
     fn password_value_is_redacted() {
         let redacted = redact_command_line("tool.exe --password hunter2 --mode test");
         assert_eq!(redacted, "tool.exe --password <redacted> --mode test");
+    }
+
+    #[test]
+    fn process_cap_is_reported_as_partial_collection() {
+        let processes = (1..=2)
+            .map(|pid| RawProcess {
+                process_id: Some(pid),
+                parent_process_id: None,
+                name: Some("test.exe".to_string()),
+                executable_path: None,
+                command_line: None,
+                session_id: None,
+                creation_date: None,
+            })
+            .collect::<Vec<_>>();
+        let report = build_report(&processes, 1, 1);
+        assert_eq!(report["success"], true);
+        assert_eq!(report["collection_status"], "partial");
+        assert_eq!(report["limits"]["processes_truncated"], true);
     }
 
     #[test]
