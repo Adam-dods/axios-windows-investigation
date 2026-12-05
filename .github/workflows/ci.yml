@@ -35,6 +35,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/doc-links"
           "$RUNNER_TEMP/doc-links/bin/python" -m pip install markdown-it-py==4.0.0
           "$RUNNER_TEMP/doc-links/bin/python" scripts/check-doc-links.py
+          "$RUNNER_TEMP/doc-links/bin/python" -m unittest discover -s scripts -v
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable ref as of 2026-11-26
