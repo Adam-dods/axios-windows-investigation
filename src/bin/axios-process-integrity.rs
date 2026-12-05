@@ -551,7 +551,7 @@ fn is_secret_option(value: &str) -> bool {
 }
 
 fn secret_assignment_separator(value: &str) -> Option<usize> {
-    let index = value.find(|ch| ch == '=' || ch == ':')?;
+    let index = value.find(['=', ':'])?;
     let key = value[..index]
         .strip_prefix("--")
         .or_else(|| value[..index].strip_prefix('-'))
