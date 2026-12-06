@@ -42,24 +42,15 @@ The first stable release followed two months and 700+ hours of independent engin
 
 Physical lines in tracked Rust, PowerShell, Shell and CMD files at release commit `da014b9`, including blank and comment lines. The encoded payload of the single-file CMD asset is excluded.
 
-| Measurement | Count |
-| :--- | ---: |
-| Total implementation and test code | **52,333 lines** |
-| Rust production (`src/`) | 37,647 lines |
-| Rust tests (`tests/`) | 3,810 lines |
-| **Rust total** | **41,457 lines** |
-| PowerShell | 10,580 lines |
-| Shell | 235 lines |
-| CMD | 61 lines |
-| Rust source files | 134 |
-| Rust test files | 71 |
-| PowerShell files | 16 |
-| Shell files | 2 |
-| CMD files | 2 |
-| Packaged Windows executables | 46 |
-| Administrator stages | 42 |
-| Reports in original final validation | 59 |
-| Failed reports in that validation | 0 |
+| Measurement | Value |
+|---|---|
+| Total implementation and test code | **52,333** lines |
+| Production Rust (`src/`) / Rust tests (`tests/`) | 37,647 / 3,810 lines |
+| Total Rust / PowerShell / Shell / CMD | 41,457 / 10,580 / 235 / 61 lines |
+| Rust source / test files | 134 / 71 |
+| PowerShell / Shell / CMD files | 16 / 2 / 2 |
+| Packaged Windows executables / Administrator stages | 46 / 42 |
+| Reports / failed reports in original final validation | 59 / 0 |
 
 Rust collects and correlates Windows evidence, verifies integrity, and structures findings; tests cover behavior, precision, and contracts. PowerShell coordinates native collectors and exposes the public interface. Shell builds packages; CMD launches them on Windows.
 
