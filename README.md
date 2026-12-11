@@ -40,13 +40,13 @@ The first stable release followed two months and 700+ hours of independent engin
 
 ### By the numbers
 
-Physical lines in tracked Rust, PowerShell, Shell and CMD files at release commit `da014b9`, including blank and comment lines. The encoded payload of the single-file CMD asset is excluded.
+Physical lines in tracked Rust, PowerShell, Shell and CMD files at commit `05c8d31`, including blank and comment lines. The encoded payload of the single-file CMD asset is excluded.
 
 | Measurement | Value |
 |---|---|
-| Total implementation and test code | **52,333** lines |
-| Production Rust (`src/`) / Rust tests (`tests/`) | 37,647 / 3,810 lines |
-| Total Rust / PowerShell / Shell / CMD | 41,457 / 10,580 / 235 / 61 lines |
+| Total implementation and test code | **53,077** lines |
+| Production Rust (`src/`) / Rust tests (`tests/`) | 38,331 / 3,819 lines |
+| Total Rust / PowerShell / Shell / CMD | 42,150 / 10,624 / 242 / 61 lines |
 | Rust source / test files | 134 / 71 |
 | PowerShell / Shell / CMD files | 16 / 2 / 2 |
 | Packaged Windows executables / Administrator stages | 46 / 42 |
