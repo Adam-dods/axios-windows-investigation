@@ -8,7 +8,7 @@ Run the investigation from one extracted package: **pick a mode → add a focus 
 
 ## Setup
 
-Download a validated `arxir.cmd` candidate from the [Windows build workflow](https://github.com/Adam-dods/arxir/actions/workflows/windows-release-build.yml) into Downloads (not GitHub's source ZIP). The published v2026.12.04 package still uses the AXIOS name. To verify it first, see [Verify the download](#verify-the-download). With Windows PowerShell and permission to investigate the device, extract it once and run a mode:
+Download `arxir.cmd` from the [v2026.12.13 pre-release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads (not GitHub's source ZIP). The published v2026.12.04 package still uses the AXIOS name. To verify it first, see [Verify the download](#verify-the-download). With Windows PowerShell and permission to investigate the device, extract it once and run a mode:
 
 ```powershell
 cd ~/Downloads
@@ -25,7 +25,7 @@ The CMD only extracts; the chosen mode displays its result directly in the termi
 (Get-FileHash "$env:USERPROFILE\Downloads\arxir.cmd" -Algorithm SHA256).Hash
 ```
 
-Compare this hash with `arxir.cmd.sha256` from the same successful build before running the CMD. The old AXIOS release checksum does not apply to Arxir. A matching checksum confirms the download matches the build digest; it does not prove the program is safe.
+Compare this hash with the [release checksum file](https://github.com/Adam-dods/arxir/releases/download/v2026.12.13/arxir.cmd.sha256) before running the CMD. The old AXIOS release checksum does not apply to Arxir. A matching checksum confirms the download matches the build digest; it does not prove the program is safe.
 
 > All commands below assume the extracted package is your current directory.
 
