@@ -2,7 +2,7 @@
 
 ## Rename to Arxir (development, 2026-12-13)
 
-AXIOS (`axios-windows-investigation`) is being renamed to Arxir (`arxir`). The source package, Windows launchers, binaries, output locations, and new candidate archive use the Arxir name. Existing JSON field names and collector identifiers remain unchanged for compatibility. The published AXIOS releases below keep their original filenames, checksums, and validation records; they are not Arxir releases. Validate a new Windows package before publishing it.
+AXIOS (`axios-windows-investigation`) was renamed to Arxir (`arxir`). The source package, Windows launchers, binaries, output locations, and new candidate archive use the Arxir name. Existing JSON field names and collector identifiers remain unchanged for compatibility. The published AXIOS releases below keep their original filenames, checksums, and validation records; they are not Arxir releases. Validate a new Windows package before publishing it.
 
 ---
 
