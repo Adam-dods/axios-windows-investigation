@@ -6,7 +6,7 @@ AXIOS (`axios-windows-investigation`) was renamed to Arxir (`arxir`). The source
 
 ---
 
-# Changelog
+## Historical AXIOS releases
 
 Notable AXIOS changes, by calendar release. Validation results describe the packages and Windows environments actually tested; they do not guarantee the same result on every PC.
 
