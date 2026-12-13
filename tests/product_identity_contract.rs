@@ -26,8 +26,7 @@ fn public_package_and_entrypoint_are_stable_and_professional() {
 
 #[test]
 fn repository_metadata_is_complete() {
-    assert!(MANIFEST
-        .contains("repository = \"https://github.com/Adam-dods/arxir\""));
+    assert!(MANIFEST.contains("repository = \"https://github.com/Adam-dods/arxir\""));
     assert!(MANIFEST.contains("license-file = \"LICENSE\""));
     assert!(MANIFEST.contains("readme = \"README.md\""));
 }
