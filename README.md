@@ -348,7 +348,7 @@ Build directories, investigation results, credentials, dumps, packet captures, k
 
 ## Release
 
-Arxir has no published stable package yet. The last AXIOS stable [v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) was published 4 December 2026 as `axios-windows-investigation.cmd` plus a `.sha256` file. Its checksum and test results apply only to that package. A new Arxir release needs a new hash and Windows validation.
+Arxir uses calendar releases, but has no published stable package yet. The last AXIOS stable [v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) was published 4 December 2026 as `axios-windows-investigation.cmd` plus a `.sha256` file. Its checksum and test results apply only to that package. A new Arxir release needs a new hash and Windows validation.
 
 ### GitHub-built candidate provenance
 
