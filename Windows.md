@@ -17,7 +17,7 @@ Setup, privileges, visibility, and common runtime problems for ARXIR on Windows.
 
 ## Setup
 
-Download a validated `arxir.cmd` candidate from the [Windows build workflow](https://github.com/Adam-dods/arxir/actions/workflows/windows-release-build.yml) into Downloads. The published v2026.12.04 package still uses the AXIOS name. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download `arxir.cmd` from the [v2026.12.13 pre-release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads. The published v2026.12.04 package still uses the AXIOS name. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
@@ -34,7 +34,7 @@ The CMD extracts once without starting an investigation. `-Mode User` then displ
 (Get-FileHash "$env:USERPROFILE\Downloads\arxir.cmd" -Algorithm SHA256).Hash
 ```
 
-Compare this hash with `arxir.cmd.sha256` from the same successful build before running the CMD. The old AXIOS release checksum does not apply to Arxir. A matching checksum confirms the download matches the build digest; it does not prove the program is safe.
+Compare this hash with the [release checksum file](https://github.com/Adam-dods/arxir/releases/download/v2026.12.13/arxir.cmd.sha256) before running the CMD. The old AXIOS release checksum does not apply to Arxir. A matching checksum confirms the download matches the build digest; it does not prove the program is safe.
 
 ---
 
