@@ -1,11 +1,11 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
 const BUILD: &str = include_str!("../scripts/build-windows-complete-investigation.sh");
 
 #[test]
 fn launcher_verifies_package_before_execution() {
     let verification = LAUNCHER
-        .find("Assert-AxiosPackageIntegrity")
+        .find("Assert-ArxirPackageIntegrity")
         .expect("integrity verifier should exist");
 
     let mode_switch = LAUNCHER
@@ -32,6 +32,6 @@ fn manifest_paths_are_confined_to_package() {
 fn release_manifest_covers_binaries_scripts_and_commands() {
     assert!(BUILD.contains("bin/*.exe"));
     assert!(BUILD.contains("scripts/*.ps1"));
-    assert!(BUILD.contains("AXIOS-COMMANDS.txt"));
+    assert!(BUILD.contains("Arxir-COMMANDS.txt"));
     assert!(BUILD.contains("> SHA256SUMS.txt"));
 }

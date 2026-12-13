@@ -1,4 +1,4 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 const BROWSER: &str = include_str!("../src/system/browser_extensions.rs");
 
@@ -28,7 +28,7 @@ fn forensic_titles_reject_generic_context_labels() {
 #[test]
 fn chromium_localized_manifest_names_are_resolved() {
     for required in [
-        "function Resolve-AxiosManifestMessage",
+        "function Resolve-ArxirManifestMessage",
         "default_locale",
         r"_locales\{{0}}\messages.json",
         "$Messages.PSObject.Properties",

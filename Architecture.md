@@ -1,6 +1,6 @@
-# AXIOS Architecture
+# ARXIR Architecture
 
-> Collection produces evidence. Validation establishes its quality. Correlation links related observations. Reasoning evaluates supported explanations. Only then does AXIOS present a conclusion.
+> Collection produces evidence. Validation establishes its quality. Correlation links related observations. Reasoning evaluates supported explanations. Only then does ARXIR present a conclusion.
 
 **Golden rule:** a later layer must preserve the uncertainty, errors, and visibility limits reported by an earlier one.
 
@@ -12,7 +12,7 @@
 
 ```mermaid
 flowchart TD
-    A[Operator] --> B[axios.cmd / axios.ps1]
+    A[Operator] --> B[arxir.cmd / arxir.ps1]
     B --> C[Parameter, privilege, package checks]
     C --> D[Bounded Windows + Rust collection]
     D --> E[Structured evidence + status]
@@ -51,24 +51,24 @@ The source repository and the extracted Windows package have different layouts.
 
 | Repository path | Responsibility |
 |---|---|
-| `installer/windows/axios.cmd` | CMD wrapper; starts PowerShell and enables the per-user result cache |
-| `installer/windows/axios.ps1` | Public PowerShell parameter interface |
-| `installer/windows/Run-AXIOS.ps1` | Mode routing, preflight, session handling |
-| `installer/windows/Run-AXIOS-Layer.ps1` | Focused investigation and Results handling |
-| `installer/windows/Run-AXIOS-Complete-Investigation.ps1` | Complete Administrator investigation |
-| `installer/windows/Invoke-AXIOS-Mission.ps1` | Mission orchestration |
-| `installer/windows/Write-AXIOS-Terminal-Results.ps1` | Human-readable terminal output |
+| `installer/windows/arxir.cmd` | CMD wrapper; starts PowerShell and enables the per-user result cache |
+| `installer/windows/arxir.ps1` | Public PowerShell parameter interface |
+| `installer/windows/Run-Arxir.ps1` | Mode routing, preflight, session handling |
+| `installer/windows/Run-Arxir-Layer.ps1` | Focused investigation and Results handling |
+| `installer/windows/Run-Arxir-Complete-Investigation.ps1` | Complete Administrator investigation |
+| `installer/windows/Invoke-Arxir-Mission.ps1` | Mission orchestration |
+| `installer/windows/Write-Arxir-Terminal-Results.ps1` | Human-readable terminal output |
 | `src/`, `src/bin/` | Shared Rust code, standalone collectors and analyzers |
 | `tests/` | Interface, evidence, privacy, runtime, and package contracts |
 | `scripts/build-windows-complete-investigation.sh` | Windows build and single-file CMD packaging |
 | `README.md`, `Commands.md`, `Windows.md`, `Architecture.md` | Documentation |
 
-**Build:** the release builder cross-compiles the Windows executables, assembles the package, writes `SHA256SUMS.txt`, checks the archive, and embeds it in `axios-windows-investigation.cmd`.
+**Build:** the release builder cross-compiles the Windows executables, assembles the package, writes `SHA256SUMS.txt`, checks the archive, and embeds it in `arxir.cmd`.
 
-**Extracted package** (`Downloads\AXIOS\axios-windows-investigation`):
+**Extracted package** (`Downloads\ARXIR\arxir`):
 
 ```text
-axios.cmd, axios.ps1      public entry points
+arxir.cmd, arxir.ps1      public entry points
 scripts\                  PowerShell runners
 bin\                      native executables
 (docs) + manifest         documentation and integrity manifest
@@ -82,8 +82,8 @@ The GitHub-generated source ZIP does **not** contain the packaged executables.
 
 ```text
 Release CMD        → extraction only
-Extracted axios.cmd → PowerShell process → axios.ps1
-Direct axios.ps1   → same parameter interface
+Extracted arxir.cmd → PowerShell process → arxir.ps1
+Direct arxir.ps1   → same parameter interface
 ```
 
 The extractor shows progress and returns without starting an investigation. After extraction, operators pick a mode explicitly:
@@ -97,7 +97,7 @@ Mode-specific options are validated before dispatch: a User focus belongs to `Us
 ## 2. Windows orchestration
 
 ```text
-axios.ps1 → Run-AXIOS.ps1 → focused layer runner OR complete investigation runner → PowerShell + Rust components
+arxir.ps1 → Run-Arxir.ps1 → focused layer runner OR complete investigation runner → PowerShell + Rust components
 ```
 
 It handles mode and parameter routing, privilege and package preflight, working-directory and session management, native executable invocation and exit-code checks, report collection and coverage tracking, terminal rendering, and result retention.
@@ -108,8 +108,8 @@ Only `Administrator` requires elevation. Standard-user modes can run while a pro
 
 | Entry point | Behavior |
 |---|---|
-| `axios.cmd` | Per-user cache; `Results` works across CMD invocations |
-| Direct `axios.ps1` (unsaved) | Current PowerShell session only |
+| `arxir.cmd` | Per-user cache; `Results` works across CMD invocations |
+| Direct `arxir.ps1` (unsaved) | Current PowerShell session only |
 | `-Save` | Retains requested artifacts |
 
 ## 3. Native collection
@@ -136,7 +136,7 @@ Windows evidence differs across versions, languages, configurations, and privile
 
 ## 5. Integrity and trust review
 
-Before higher-level analysis, AXIOS checks whether reports and the package meet their contracts:
+Before higher-level analysis, ARXIR checks whether reports and the package meet their contracts:
 
 - Required package components and manifest entries
 - Missing, failed, or partial collector reports
@@ -175,7 +175,7 @@ It retains competing explanations and unresolved facts, and follows six rules:
 
 Supported findings, unresolved questions, and collection gaps become an ordered plan for a human investigator: urgent verification, configuration review, evidence preservation, or additional collection.
 
-> **The plan is advisory.** Public AXIOS commands never kill processes, delete artifacts, quarantine files, or change Windows security settings.
+> **The plan is advisory.** Public ARXIR commands never kill processes, delete artifacts, quarantine files, or change Windows security settings.
 
 ## 9. Results and preservation
 

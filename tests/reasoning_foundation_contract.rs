@@ -1,4 +1,4 @@
-use axios_core::reasoning::{
+use arxir_core::reasoning::{
     plan_utility_score, EvidenceState, EvidenceWeight, InferenceLimits, ObservedFact,
     ProcessIdentity, Score,
 };

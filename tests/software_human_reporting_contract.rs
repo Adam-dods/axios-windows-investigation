@@ -1,4 +1,4 @@
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn context_is_separate_from_important_findings() {

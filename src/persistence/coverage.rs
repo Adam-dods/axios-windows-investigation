@@ -10,7 +10,7 @@ pub fn collect() -> Value {
 $ErrorActionPreference = 'Stop'
 $collectionErrors = [System.Collections.Generic.List[string]]::new()
 
-function Invoke-AxiosCollection {
+function Invoke-ArxirCollection {
     param(
         [string]$Source,
         [scriptblock]$Action
@@ -69,13 +69,13 @@ $allRunEntries = @(
 )
 $runEntries = @($allRunEntries | Select-Object -First $maxRunKeyEntries)
 
-$allStartupCommands = @(Invoke-AxiosCollection 'startup_commands' {
+$allStartupCommands = @(Invoke-ArxirCollection 'startup_commands' {
     Get-CimInstance Win32_StartupCommand -ErrorAction Stop |
         Select-Object Name, Command, Location, User
 })
 $startupCommands = @($allStartupCommands | Select-Object -First $maxStartupCommands)
 
-$allScheduledTaskCandidates = @(Invoke-AxiosCollection 'scheduled_tasks' {
+$allScheduledTaskCandidates = @(Invoke-ArxirCollection 'scheduled_tasks' {
     Get-ScheduledTask -ErrorAction Stop |
         Where-Object { $_.Settings.Enabled -ne $false }
 })
@@ -105,7 +105,7 @@ $scheduledTasks = @(
         }
 )
 
-$allAutoStartServices = @(Invoke-AxiosCollection 'auto_start_services' {
+$allAutoStartServices = @(Invoke-ArxirCollection 'auto_start_services' {
     Get-CimInstance Win32_Service -ErrorAction Stop |
         Where-Object { $_.StartMode -in 'Auto', 'Boot', 'System' } |
         Select-Object Name, DisplayName, State, StartMode, StartName,
@@ -137,20 +137,20 @@ $allStartupFolderItems = @(
 )
 $startupFolderItems = @($allStartupFolderItems | Select-Object -First $maxStartupFolderItems)
 
-$allFilters = @(Invoke-AxiosCollection 'wmi_event_filters' {
+$allFilters = @(Invoke-ArxirCollection 'wmi_event_filters' {
     Get-CimInstance -Namespace 'root\subscription' -ClassName '__EventFilter' -ErrorAction Stop |
         Select-Object Name, Query, QueryLanguage, EventNamespace
 })
 $filters = @($allFilters | Select-Object -First $maxWmiSubscriptions)
 
-$allConsumers = @(Invoke-AxiosCollection 'wmi_event_consumers' {
+$allConsumers = @(Invoke-ArxirCollection 'wmi_event_consumers' {
     Get-CimInstance -Namespace 'root\subscription' -ClassName '__EventConsumer' -ErrorAction Stop |
         Select-Object Name, __CLASS, CommandLineTemplate, ExecutablePath,
             ScriptText, ScriptingEngine
 })
 $consumers = @($allConsumers | Select-Object -First $maxWmiSubscriptions)
 
-$allBindings = @(Invoke-AxiosCollection 'wmi_filter_bindings' {
+$allBindings = @(Invoke-ArxirCollection 'wmi_filter_bindings' {
     Get-CimInstance -Namespace 'root\subscription' `
         -ClassName '__FilterToConsumerBinding' -ErrorAction Stop |
         ForEach-Object {
@@ -422,7 +422,7 @@ mod persistence_coverage_contract_tests {
         let source = include_str!("coverage.rs");
 
         assert!(source.contains("$ErrorActionPreference = 'Stop'"));
-        assert!(source.contains("function Invoke-AxiosCollection"));
+        assert!(source.contains("function Invoke-ArxirCollection"));
         assert!(source.contains("collection_status"));
         assert!(source.contains("collection_errors"));
         assert!(source.contains("enabled_scheduled_tasks_truncated"));

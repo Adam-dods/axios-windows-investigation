@@ -1,5 +1,5 @@
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
-const RESULTS: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
+const RESULTS: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn portable_result_carries_bounded_reasoning_intelligence() {

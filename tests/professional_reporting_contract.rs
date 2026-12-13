@@ -1,6 +1,6 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const CREDENTIAL: &str = include_str!("../src/bin/axios-developer-credential-view.rs");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const CREDENTIAL: &str = include_str!("../src/bin/arxir-developer-credential-view.rs");
 
 #[test]
 fn shared_modes_use_professional_security_headings() {
@@ -53,11 +53,11 @@ fn explicit_credential_commands_use_clear_professional_status() {
 #[test]
 fn obsolete_product_prefixes_are_removed_from_human_titles() {
     for obsolete in [
-        "AXIOS QUICK SCAN",
-        "AXIOS SYSTEM CONTEXT",
-        "AXIOS NETWORK REVIEW",
-        "AXIOS PRIVATE NETWORK ACCESS",
-        "AXIOS ENCRYPTED CREDENTIAL FILES",
+        "ARXIR QUICK SCAN",
+        "ARXIR SYSTEM CONTEXT",
+        "ARXIR NETWORK REVIEW",
+        "ARXIR PRIVATE NETWORK ACCESS",
+        "ARXIR ENCRYPTED CREDENTIAL FILES",
     ] {
         assert!(!LAYER.contains(obsolete));
         assert!(!NETWORK.contains(obsolete));
@@ -76,9 +76,9 @@ fn primary_layer_titles_are_professional_and_product_prefix_free() {
     }
 
     for obsolete in [
-        "AXIOS SYSTEM REVIEW",
-        "AXIOS SOFTWARE REVIEW",
-        "AXIOS PERSISTENCE REVIEW",
+        "ARXIR SYSTEM REVIEW",
+        "ARXIR SOFTWARE REVIEW",
+        "ARXIR PERSISTENCE REVIEW",
     ] {
         assert!(!LAYER.contains(obsolete));
     }
@@ -86,6 +86,6 @@ fn primary_layer_titles_are_professional_and_product_prefix_free() {
 
 #[test]
 fn layer_section_underlines_follow_the_actual_title_length() {
-    assert!(LAYER.contains("function Write-AxiosConsoleHeading"));
+    assert!(LAYER.contains("function Write-ArxirConsoleHeading"));
     assert!(LAYER.contains("Write-Host ($Underline * $Title.Length)"));
 }

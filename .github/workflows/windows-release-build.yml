@@ -6,8 +6,8 @@ on:
     paths:
       - .github/workflows/windows-release-build.yml
       - scripts/build-windows-complete-investigation.sh
-      - installer/windows/Run-AXIOS.ps1
-      - installer/windows/Run-AXIOS-Complete-Investigation.ps1
+      - installer/windows/Run-Arxir.ps1
+      - installer/windows/Run-Arxir-Complete-Investigation.ps1
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
       contents: read
     env:
       CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
-      AXIOS_OUTPUT_DIR: ${{ github.workspace }}/dist
+      ARXIR_OUTPUT_DIR: ${{ github.workspace }}/dist
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,16 +37,16 @@ jobs:
         run: bash scripts/build-windows-complete-investigation.sh
       - name: Check output and write SHA-256
         run: |
-          test -s dist/axios-windows-investigation.cmd
-          (cd dist && sha256sum axios-windows-investigation.cmd > axios-windows-investigation.cmd.sha256)
-          (cd dist && sha256sum --check axios-windows-investigation.cmd.sha256)
+          test -s dist/arxir.cmd
+          (cd dist && sha256sum arxir.cmd > arxir.cmd.sha256)
+          (cd dist && sha256sum --check arxir.cmd.sha256)
       - name: Upload exact CMD and checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: axios-windows-investigation-candidate
+          name: arxir-candidate
           path: |
-            dist/axios-windows-investigation.cmd
-            dist/axios-windows-investigation.cmd.sha256
+            dist/arxir.cmd
+            dist/arxir.cmd.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -62,23 +62,23 @@ jobs:
       - name: Download built CMD
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: axios-windows-investigation-candidate
-          path: ${{ runner.temp }}/axios-candidate
+          name: arxir-candidate
+          path: ${{ runner.temp }}/arxir-candidate
       - name: Verify checksum and extracted interface
         shell: powershell
         run: |
-          $folder = Join-Path $env:RUNNER_TEMP 'axios-candidate'
-          $cmd = Join-Path $folder 'axios-windows-investigation.cmd'
-          $expected = ((Get-Content (Join-Path $folder 'axios-windows-investigation.cmd.sha256') -Raw) -split '\s+')[0]
+          $folder = Join-Path $env:RUNNER_TEMP 'arxir-candidate'
+          $cmd = Join-Path $folder 'arxir.cmd'
+          $expected = ((Get-Content (Join-Path $folder 'arxir.cmd.sha256') -Raw) -split '\s+')[0]
           if ((Get-FileHash $cmd -Algorithm SHA256).Hash -ne $expected) { throw 'CMD checksum mismatch' }
           & $cmd
           if ($LASTEXITCODE -ne 0) { throw "CMD extraction failed: $LASTEXITCODE" }
-          $package = Join-Path $folder 'AXIOS\axios-windows-investigation'
+          $package = Join-Path $folder 'ARXIR\arxir'
           if (-not (Test-Path (Join-Path $package 'SHA256SUMS.txt'))) { throw 'Missing package manifest' }
           if (@(Get-ChildItem (Join-Path $package 'bin') -Filter '*.exe').Count -ne 46) { throw 'Expected 46 executables' }
           Push-Location $package
           try {
-            $helpText = (& .\axios.cmd -Mode Help) -join [Environment]::NewLine
+            $helpText = (& .\arxir.cmd -Mode Help) -join [Environment]::NewLine
             if ($LASTEXITCODE -ne 0) { throw "Help failed: $LASTEXITCODE" }
             if ([string]::IsNullOrWhiteSpace($helpText)) { throw 'Help returned empty output' }
             Write-Output $helpText
@@ -99,24 +99,24 @@ jobs:
       - name: Download built CMD
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: axios-windows-investigation-candidate
-          path: ${{ runner.temp }}/axios-candidate
+          name: arxir-candidate
+          path: ${{ runner.temp }}/arxir-candidate
       - name: Run bounded Administrator investigation
         shell: powershell
         run: |
-          $folder = Join-Path $env:RUNNER_TEMP 'axios-candidate'
-          $cmd = Join-Path $folder 'axios-windows-investigation.cmd'
-          $expected = ((Get-Content (Join-Path $folder 'axios-windows-investigation.cmd.sha256') -Raw) -split '\s+')[0]
+          $folder = Join-Path $env:RUNNER_TEMP 'arxir-candidate'
+          $cmd = Join-Path $folder 'arxir.cmd'
+          $expected = ((Get-Content (Join-Path $folder 'arxir.cmd.sha256') -Raw) -split '\s+')[0]
           if ((Get-FileHash $cmd -Algorithm SHA256).Hash -ne $expected) { throw 'CMD checksum mismatch' }
           & $cmd | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'CMD extraction failed' }
-          $package = Join-Path $folder 'AXIOS\axios-windows-investigation'
-          $runLog = Join-Path $env:RUNNER_TEMP 'axios-administrator-smoke.log'
+          $package = Join-Path $folder 'ARXIR\arxir'
+          $runLog = Join-Path $env:RUNNER_TEMP 'arxir-administrator-smoke.log'
           Push-Location $package
           $previousErrorAction = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
           try {
-            & .\axios.cmd -Mode Administrator *> $runLog
+            & .\arxir.cmd -Mode Administrator *> $runLog
             $exitCode = $LASTEXITCODE
           }
           finally {
@@ -124,19 +124,19 @@ jobs:
             Pop-Location
           }
           if ($exitCode -ne 0) {
-            $progress = [regex]::Matches((Get-Content $runLog -Raw), 'AXIOS\s+\d+/42\s+\d+%')
+            $progress = [regex]::Matches((Get-Content $runLog -Raw), 'ARXIR\s+\d+/42\s+\d+%')
             if ($progress.Count -gt 0) { Write-Host "Last stage: $($progress[$progress.Count - 1].Value)" }
-            $session = Join-Path $env:LOCALAPPDATA 'AXIOS\cmd-session'
+            $session = Join-Path $env:LOCALAPPDATA 'ARXIR\cmd-session'
             $failure = Get-ChildItem $session -Filter failure.txt -Recurse -ErrorAction SilentlyContinue |
               Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
             if ($null -ne $failure) {
-              $component = [regex]::Match((Get-Content $failure.FullName -Raw), 'axios-[a-z0-9-]+\.exe')
+              $component = [regex]::Match((Get-Content $failure.FullName -Raw), 'arxir-[a-z0-9-]+\.exe')
               if ($component.Success) { Write-Host "Failed component: $($component.Value)" }
             }
             throw "Administrator investigation failed with exit code $exitCode"
           }
-          $session = Join-Path $env:LOCALAPPDATA 'AXIOS\cmd-session'
-          $candidate = Get-ChildItem $session -Filter 'AXIOS-Investigation-Results-*.json' |
+          $session = Join-Path $env:LOCALAPPDATA 'ARXIR\cmd-session'
+          $candidate = Get-ChildItem $session -Filter 'ARXIR-Investigation-Results-*.json' |
             Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
           if ($null -eq $candidate) { throw 'Administrator result was not saved' }
           $report = Get-Content $candidate.FullName -Raw | ConvertFrom-Json
@@ -160,11 +160,11 @@ jobs:
       - name: Download tested CMD
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: axios-windows-investigation-candidate
+          name: arxir-candidate
           path: dist
       - name: Verify downloaded artifact
-        run: cd dist && sha256sum --check axios-windows-investigation.cmd.sha256
+        run: cd dist && sha256sum --check arxir.cmd.sha256
       - name: Attest exact CMD bytes
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: dist/axios-windows-investigation.cmd
+          subject-path: dist/arxir.cmd

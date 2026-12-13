@@ -87,7 +87,8 @@ impl FileEventRouter {
     }
 
     fn is_axios_data(&self, path: &Path) -> bool {
-        windows_path_is_under(path, Path::new(r"C:\ProgramData\AXIOS"))
+        windows_path_is_under(path, Path::new(r"C:\ProgramData\ARXIR"))
+            || windows_path_is_under(path, Path::new(r"C:\ProgramData\AXIOS"))
     }
 }
 
@@ -194,7 +195,7 @@ mod tests {
         assert!(router
             .route(
                 FileChange {
-                    path: PathBuf::from(r"C:\ProgramData\AXIOS\timeline.jsonl",),
+                    path: PathBuf::from(r"C:\ProgramData\ARXIR\timeline.jsonl",),
                     kind: FileChangeKind::Modified,
                 },
                 std::time::Instant::now(),
@@ -205,7 +206,7 @@ mod tests {
     #[test]
     fn axios_data_filter_is_case_insensitive_and_uses_directory_boundaries() {
         let router = FileEventRouter::windows_default();
-        assert!(router.is_axios_data(Path::new(r"c:\programdata\axios\TIMELINE.jsonl")));
-        assert!(!router.is_axios_data(Path::new(r"C:\ProgramData\AXIOS-extra\test.exe")));
+        assert!(router.is_axios_data(Path::new(r"c:\programdata\arxir\TIMELINE.jsonl")));
+        assert!(!router.is_axios_data(Path::new(r"C:\ProgramData\ARXIR-extra\test.exe")));
     }
 }

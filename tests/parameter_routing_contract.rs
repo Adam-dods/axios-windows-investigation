@@ -1,4 +1,4 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
 #[test]
 fn mode_specific_parameters_are_rejected_outside_their_modes() {

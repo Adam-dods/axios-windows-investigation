@@ -12,7 +12,7 @@ $collectionErrors = [System.Collections.Generic.List[string]]::new()
 $maxDnsInterfaces = 128
 $maxFirewallProfiles = 32
 
-function Invoke-AxiosNetworkSource {
+function Invoke-ArxirNetworkSource {
     param(
         [string]$Source,
         [scriptblock]$Action,
@@ -28,7 +28,7 @@ function Invoke-AxiosNetworkSource {
     }
 }
 
-$userProxy = Invoke-AxiosNetworkSource 'user_proxy' {
+$userProxy = Invoke-ArxirNetworkSource 'user_proxy' {
     $path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 
     if (-not (Test-Path -LiteralPath $path -ErrorAction Stop)) {
@@ -39,7 +39,7 @@ $userProxy = Invoke-AxiosNetworkSource 'user_proxy' {
         Select-Object ProxyEnable, ProxyServer, AutoConfigURL, AutoDetect
 } $null
 
-$winHttpProxy = Invoke-AxiosNetworkSource 'winhttp_proxy' {
+$winHttpProxy = Invoke-ArxirNetworkSource 'winhttp_proxy' {
     $output = (& netsh.exe winhttp show proxy 2>&1 | Out-String)
 
     if ($LASTEXITCODE -ne 0) {
@@ -50,7 +50,7 @@ $winHttpProxy = Invoke-AxiosNetworkSource 'winhttp_proxy' {
 } $null
 
 $allDnsServers = @(
-    Invoke-AxiosNetworkSource 'dns_servers' {
+    Invoke-ArxirNetworkSource 'dns_servers' {
         if (Get-Command Get-DnsClientServerAddress -ErrorAction SilentlyContinue) {
             Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction Stop |
                 Where-Object {
@@ -96,7 +96,7 @@ $allDnsServers = @(
 $dnsServers = @($allDnsServers | Select-Object -First $maxDnsInterfaces)
 
 $allFirewallProfiles = @(
-    Invoke-AxiosNetworkSource 'firewall_profiles' {
+    Invoke-ArxirNetworkSource 'firewall_profiles' {
         if (Get-Command Get-NetFirewallProfile -ErrorAction SilentlyContinue) {
             Get-NetFirewallProfile -ErrorAction Stop |
                 Select-Object Name,
@@ -178,7 +178,7 @@ mod tests {
     fn network_posture_visibility_and_limits_are_explicit() {
         let source = include_str!("network_posture.rs");
 
-        assert!(source.contains("Invoke-AxiosNetworkSource"));
+        assert!(source.contains("Invoke-ArxirNetworkSource"));
         assert!(source.contains("collection_status"));
         assert!(source.contains("collection_errors"));
         assert!(source.contains("dns_interfaces_truncated"));

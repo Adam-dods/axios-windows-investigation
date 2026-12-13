@@ -196,7 +196,7 @@ pub fn assess_process(facts: &ProcessFacts) -> RiskAssessment {
         summary: summary.to_string(),
         recommendation: recommendation.to_string(),
         limitations: vec![
-            "AXIOS does not classify software as malware from these indicators alone.".to_string(),
+            "ARXIR does not classify software as malware from these indicators alone.".to_string(),
             "A result should be verified with file provenance, signer, hash, parent process, and user authorization.".to_string(),
         ],
         evidence,

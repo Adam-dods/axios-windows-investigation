@@ -1,7 +1,7 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn results_render_every_counted_context_observation() {
@@ -38,5 +38,5 @@ fn administrator_is_the_only_full_investigation_mode() {
     assert!(!LAUNCHER.contains("\"Complete\" {"));
     assert!(!LAUNCHER.contains("Complete compatibility alias:"));
     assert!(!LAUNCHER.contains("Administrator exposure audit:"));
-    assert!(!COMPLETE.contains("AXIOS complete investigation completed."));
+    assert!(!COMPLETE.contains("ARXIR complete investigation completed."));
 }

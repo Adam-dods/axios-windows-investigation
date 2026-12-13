@@ -1,7 +1,7 @@
-const CREDENTIAL: &str = include_str!("../src/bin/axios-developer-credential-view.rs");
-const EXPOSURE: &str = include_str!("../installer/windows/Run-AXIOS-Developer-Exposure-View.ps1");
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
+const CREDENTIAL: &str = include_str!("../src/bin/arxir-developer-credential-view.rs");
+const EXPOSURE: &str = include_str!("../installer/windows/Run-Arxir-Developer-Exposure-View.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
 
 #[test]
 fn developer_archive_secret_input_is_masked_and_validated() {

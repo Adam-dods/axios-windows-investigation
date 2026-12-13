@@ -1,4 +1,4 @@
-const SCRIPT: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const SCRIPT: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn investigation_uses_unique_output_directory() {
@@ -7,7 +7,7 @@ fn investigation_uses_unique_output_directory() {
 
 #[test]
 fn investigation_includes_application_analysis() {
-    assert!(SCRIPT.contains("axios-application-investigation.exe"));
+    assert!(SCRIPT.contains("arxir-application-investigation.exe"));
 
     assert!(SCRIPT.contains("application-investigation.json"));
 }
@@ -16,7 +16,7 @@ fn investigation_includes_application_analysis() {
 fn investigation_includes_update_exposure_data() {
     assert!(SCRIPT.contains("update-exposure.json"));
     assert!(SCRIPT.contains("-Arguments @(\"updates\")"));
-    assert!(SCRIPT.contains("update_exposure = Get-AxiosCompactReport"));
+    assert!(SCRIPT.contains("update_exposure = Get-ArxirCompactReport"));
 }
 
 #[test]
@@ -59,9 +59,9 @@ fn investigation_does_not_request_full_drive_audit() {
 
 #[test]
 fn command_reports_are_validated_before_they_are_saved() {
-    let invoke_start = SCRIPT.find("function Invoke-AxiosJson").unwrap();
+    let invoke_start = SCRIPT.find("function Invoke-ArxirJson").unwrap();
     let invoke_end = SCRIPT[invoke_start..]
-        .find("function Test-AxiosHashes")
+        .find("function Test-ArxirHashes")
         .map(|offset| invoke_start + offset)
         .unwrap();
     let invoke = &SCRIPT[invoke_start..invoke_end];
@@ -78,7 +78,7 @@ fn command_reports_are_validated_before_they_are_saved() {
 
     let validation = invoke.find("report indicates failure").unwrap();
     let save = invoke
-        .find("Write-AxiosText `\n        -Path $Destination")
+        .find("Write-ArxirText `\n        -Path $Destination")
         .unwrap();
 
     assert!(validation < save);

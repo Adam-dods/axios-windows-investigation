@@ -1,9 +1,9 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
 #[test]
 fn launcher_preflights_output_directory_writability() {
-    assert!(LAUNCHER.contains("AXIOS OutputDirectory is not writable:"));
-    assert!(LAUNCHER.contains(".axios-write-probe-"));
+    assert!(LAUNCHER.contains("ARXIR OutputDirectory is not writable:"));
+    assert!(LAUNCHER.contains(".arxir-write-probe-"));
     assert!(LAUNCHER.contains("[System.IO.File]::WriteAllText("));
     assert!(LAUNCHER.contains("-ErrorAction SilentlyContinue"));
 }

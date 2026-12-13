@@ -191,7 +191,7 @@ mod tests {
     #[test]
     fn task_control_requires_explicit_approval() {
         let result = control_scheduled_task(
-            r"\AXIOS-Test".to_string(),
+            r"\ARXIR-Test".to_string(),
             ScheduledTaskAction::Disable,
             ExecutionApproval {
                 explicitly_approved: false,
@@ -205,7 +205,7 @@ mod tests {
     #[test]
     fn task_name_must_be_absolute() {
         let result = control_scheduled_task(
-            "AXIOS-Test".to_string(),
+            "ARXIR-Test".to_string(),
             ScheduledTaskAction::Disable,
             ExecutionApproval {
                 explicitly_approved: true,

@@ -1,6 +1,6 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const USER: &str = include_str!("../installer/windows/Run-AXIOS-Standard-User-Audit.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const USER: &str = include_str!("../installer/windows/Run-Arxir-Standard-User-Audit.ps1");
 
 #[test]
 fn network_persists_normalized_status_and_capability_gaps() {

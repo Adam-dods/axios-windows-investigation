@@ -1,18 +1,18 @@
-use crate::{models::AxiosSnapshot, network, persistence, processes, security, system};
+use crate::{models::ArxirSnapshot, network, persistence, processes, security, system};
 use anyhow::{Context, Result};
 use chrono::Utc;
 use serde_json::json;
 use std::{thread, time::Duration};
 use sysinfo::System;
 
-pub fn collect() -> AxiosSnapshot {
+pub fn collect() -> ArxirSnapshot {
     let mut host = System::new_all();
     host.refresh_all();
 
     thread::sleep(Duration::from_millis(500));
     host.refresh_all();
 
-    AxiosSnapshot {
+    ArxirSnapshot {
         schema_version: 1,
         axios_version: env!("CARGO_PKG_VERSION").to_string(),
         timestamp: Utc::now().to_rfc3339(),
@@ -42,6 +42,6 @@ pub fn save(output: &str) -> Result<()> {
     std::fs::write(output, json)
         .with_context(|| format!("failed to write snapshot to {output}"))?;
 
-    println!("AXIOS snapshot saved: {output}");
+    println!("ARXIR snapshot saved: {output}");
     Ok(())
 }

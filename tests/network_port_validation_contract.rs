@@ -1,4 +1,4 @@
-const SOURCE: &str = include_str!("../src/bin/axios-network-deep-review.rs");
+const SOURCE: &str = include_str!("../src/bin/arxir-network-deep-review.rs");
 
 #[test]
 fn targeted_network_ports_reject_zero() {

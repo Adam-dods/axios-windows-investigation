@@ -79,12 +79,12 @@ fn windows_runners_do_not_split_static_type_expressions() {
 
 #[test]
 fn optional_property_reader_is_never_used_as_assignment_target() {
-    let source = std::fs::read_to_string("installer/windows/Run-AXIOS-Complete-Investigation.ps1")
+    let source = std::fs::read_to_string("installer/windows/Run-Arxir-Complete-Investigation.ps1")
         .expect("complete runner should be readable");
 
     for line in source.lines() {
         assert!(
-            !(line.contains("Get-AxiosOptionalProperty") && line.contains(") =")),
+            !(line.contains("Get-ArxirOptionalProperty") && line.contains(") =")),
             "optional property reader cannot be an assignment target: {line}"
         );
     }
@@ -94,30 +94,30 @@ fn optional_property_reader_is_never_used_as_assignment_target() {
 
 #[test]
 fn layer_receipt_guard_never_enters_a_method_argument() {
-    let layer = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+    let layer = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
     assert!(!layer.contains("$AllFindings.Add(if"));
-    assert!(layer.contains("if ($env:AXIOS_CONSOLE_SESSION -ne \"1\") {\n        [ordered]@{"));
+    assert!(layer.contains("if ($env:ARXIR_CONSOLE_SESSION -ne \"1\") {\n        [ordered]@{"));
 }
 
 #[test]
 fn developer_view_avoids_reserved_execution_context_variable() {
-    let developer = include_str!("../installer/windows/Run-AXIOS-Developer-Exposure-View.ps1");
+    let developer = include_str!("../installer/windows/Run-Arxir-Developer-Exposure-View.ps1");
 
     assert!(!developer.contains("$ExecutionContext"));
-    assert!(developer.contains("$AxiosExecutionContext"));
+    assert!(developer.contains("$ArxirExecutionContext"));
 }
 
 #[test]
 fn results_heading_helper_is_defined_before_its_first_call() {
-    let layer = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+    let layer = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
     let definition = layer
-        .find("function Write-AxiosConsoleHeading")
+        .find("function Write-ArxirConsoleHeading")
         .expect("heading helper definition is missing");
 
     let call = layer
-        .find("Write-AxiosConsoleHeading `")
+        .find("Write-ArxirConsoleHeading `")
         .expect("heading helper call is missing");
 
     assert!(

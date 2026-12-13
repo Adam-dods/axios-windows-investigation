@@ -20,7 +20,7 @@
 *.pcap
 *.pcapng
 /complete-investigation-*/
-/AXIOS-Session-*/
+/ARXIR-Session-*/
 
 # Local IDE metadata
 .idea/

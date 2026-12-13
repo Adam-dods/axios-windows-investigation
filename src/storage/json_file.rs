@@ -73,7 +73,7 @@ mod tests {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "axios-json-file-{}-{unique}.json",
+            "arxir-json-file-{}-{unique}.json",
             std::process::id()
         ));
 

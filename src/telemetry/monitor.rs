@@ -1,4 +1,4 @@
-use crate::telemetry::timeline::{append_event, AxiosEvent, EventCategory, EventSeverity};
+use crate::telemetry::timeline::{append_event, ArxirEvent, EventCategory, EventSeverity};
 use anyhow::Result;
 use chrono::Utc;
 use std::{collections::HashMap, path::Path, thread, time::Duration};
@@ -21,7 +21,7 @@ pub fn monitor_processes(output: impl AsRef<Path>, interval_seconds: u64) -> Res
     let mut previous = collect_process_map(&system);
     let mut sequence: u64 = 0;
 
-    println!("AXIOS process telemetry started: {}", output.display());
+    println!("ARXIR process telemetry started: {}", output.display());
 
     loop {
         thread::sleep(Duration::from_secs(interval_seconds.max(1)));
@@ -34,13 +34,13 @@ pub fn monitor_processes(output: impl AsRef<Path>, interval_seconds: u64) -> Res
             if !previous.contains_key(pid) {
                 sequence += 1;
 
-                let event = AxiosEvent {
+                let event = ArxirEvent {
                     schema_version: 1,
                     event_id: format!("process-start-{}-{}", pid, sequence),
                     timestamp: Utc::now().to_rfc3339(),
                     category: EventCategory::Process,
                     severity: initial_severity(process),
-                    source: "axios-process-monitor".to_string(),
+                    source: "arxir-process-monitor".to_string(),
                     action: "process_started".to_string(),
                     process_id: Some(*pid),
                     parent_process_id: process.parent_pid,
@@ -64,13 +64,13 @@ pub fn monitor_processes(output: impl AsRef<Path>, interval_seconds: u64) -> Res
             if !current.contains_key(pid) {
                 sequence += 1;
 
-                let event = AxiosEvent {
+                let event = ArxirEvent {
                     schema_version: 1,
                     event_id: format!("process-stop-{}-{}", pid, sequence),
                     timestamp: Utc::now().to_rfc3339(),
                     category: EventCategory::Process,
                     severity: EventSeverity::Informational,
-                    source: "axios-process-monitor".to_string(),
+                    source: "arxir-process-monitor".to_string(),
                     action: "process_stopped".to_string(),
                     process_id: Some(*pid),
                     parent_process_id: process.parent_pid,

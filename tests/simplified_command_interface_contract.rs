@@ -1,5 +1,5 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
-const COMMANDS: &str = include_str!("../installer/windows/AXIOS-COMMANDS.txt");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
+const COMMANDS: &str = include_str!("../installer/windows/Arxir-COMMANDS.txt");
 
 #[test]
 fn launcher_exposes_seven_main_help_and_three_hidden_developer_modes() {
@@ -37,9 +37,9 @@ fn quick_and_context_are_system_branches() {
 
 #[test]
 fn public_help_does_not_expose_developer_commands() {
-    let help_start = LAUNCHER.find("function Show-AxiosHelp").unwrap();
+    let help_start = LAUNCHER.find("function Show-ArxirHelp").unwrap();
     let help_end = LAUNCHER[help_start..]
-        .find("$Administrator = Test-AxiosAdministrator")
+        .find("$Administrator = Test-ArxirAdministrator")
         .unwrap();
     let help = &LAUNCHER[help_start..help_start + help_end];
 
@@ -60,7 +60,7 @@ fn hidden_developer_commands_route_to_isolated_tools() {
     assert!(LAUNCHER.contains("\"DeveloperExposure\" {"));
     assert!(LAUNCHER.contains("\"DeveloperCredential\" {"));
     assert!(LAUNCHER.contains("\"DeveloperArchive\" {"));
-    assert!(LAUNCHER.contains("Invoke-AxiosDeveloperCredentialTool -Decrypt"));
+    assert!(LAUNCHER.contains("Invoke-ArxirDeveloperCredentialTool -Decrypt"));
 }
 
 #[test]

@@ -4,7 +4,7 @@ use std::process::Command;
 
 #[test]
 fn aliases_do_not_repeat_the_same_resolved_endpoint() {
-    let output = Command::new(env!("CARGO_BIN_EXE_axios-network-deep-review"))
+    let output = Command::new(env!("CARGO_BIN_EXE_arxir-network-deep-review"))
         .args([
             "--focus",
             "targeted",

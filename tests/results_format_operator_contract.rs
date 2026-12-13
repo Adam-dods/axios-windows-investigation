@@ -1,4 +1,4 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn coverage_messages_are_formatted_before_list_insertion() {

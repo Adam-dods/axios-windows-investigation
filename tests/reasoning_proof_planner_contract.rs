@@ -1,4 +1,4 @@
-use axios_core::reasoning::{
+use arxir_core::reasoning::{
     build_proof_traces, rank_checks, BranchEvidence, BranchState, HypothesisKind,
     InvestigationCheck, ReasoningBranch, Score,
 };
@@ -54,7 +54,7 @@ fn planner_is_bounded_safe_and_deterministic() {
 
 #[test]
 fn reasoning_output_exposes_proof_and_next_best_checks() {
-    let source = include_str!("../src/bin/axios-reasoning-web.rs");
+    let source = include_str!("../src/bin/arxir-reasoning-web.rs");
     assert!(source.contains("\"proof_traces\""));
     assert!(source.contains("\"next_best_checks\""));
     assert!(source.contains("build_proof_traces"));

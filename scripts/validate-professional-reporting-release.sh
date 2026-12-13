@@ -32,21 +32,21 @@ if command -v powershell.exe >/dev/null 2>&1 && command -v wslpath >/dev/null 2>
             }
         "
     done
-    echo "AXIOS_WINDOWS_POWERSHELL_PARSE_PASS=true"
+    echo "ARXIR_WINDOWS_POWERSHELL_PARSE_PASS=true"
 else
-    echo "AXIOS_WINDOWS_POWERSHELL_PARSE_SKIPPED=true"
+    echo "ARXIR_WINDOWS_POWERSHELL_PARSE_SKIPPED=true"
 fi
 
 bash scripts/build-windows-complete-investigation.sh
 
 package="$({
-    find "${AXIOS_OUTPUT_DIR:-$HOME/Downloads}" \
+    find "${ARXIR_OUTPUT_DIR:-$HOME/Downloads}" \
         -maxdepth 1 -type f \
-        -name 'axios-windows-investigation.cmd' \
+        -name 'arxir.cmd' \
         -printf '%T@ %p\n'
 } | sort -nr | head -n 1 | cut -d' ' -f2-)"
 
 test -s "$package"
 sha256sum "$package"
 echo "NEW_WINDOWS_PACKAGE=$package"
-echo "FINAL_AXIOS_PROFESSIONAL_REPORTING_RELEASE_PASS=true"
+echo "FINAL_ARXIR_PROFESSIONAL_REPORTING_RELEASE_PASS=true"

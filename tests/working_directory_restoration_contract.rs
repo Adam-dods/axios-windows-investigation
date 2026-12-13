@@ -1,4 +1,4 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
 #[test]
 fn launcher_restores_native_working_directory_in_finally() {

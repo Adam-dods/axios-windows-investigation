@@ -10,7 +10,7 @@ pub fn collect() -> Value {
 $ErrorActionPreference = 'Stop'
 $errors = [System.Collections.Generic.List[string]]::new()
 
-function Invoke-AxiosContextSource {
+function Invoke-ArxirContextSource {
     param(
         [string]$Name,
         [scriptblock]$Action,
@@ -29,13 +29,13 @@ function Invoke-AxiosContextSource {
 $now = Get-Date
 $utcNow = [DateTime]::UtcNow
 
-$timeZone = Invoke-AxiosContextSource 'timezone' {
+$timeZone = Invoke-ArxirContextSource 'timezone' {
     Get-TimeZone -ErrorAction Stop |
         Select-Object Id, DisplayName, StandardName, DaylightName,
             BaseUtcOffset, SupportsDaylightSavingTime
 } $null
 
-$timeService = Invoke-AxiosContextSource 'windows_time_service' {
+$timeService = Invoke-ArxirContextSource 'windows_time_service' {
     Get-Service -Name W32Time -ErrorAction Stop
 } $null
 
@@ -58,7 +58,7 @@ $timeStatus = $null
 $timeSynchronizationState = 'unavailable'
 
 if ($timeServiceState -eq 'Running') {
-    $timeSource = Invoke-AxiosContextSource 'windows_time_source' {
+    $timeSource = Invoke-ArxirContextSource 'windows_time_source' {
         $value = (& w32tm.exe /query /source 2>&1 | Out-String).Trim()
 
         if ($LASTEXITCODE -ne 0) {
@@ -68,7 +68,7 @@ if ($timeServiceState -eq 'Running') {
         $value
     } $null
 
-    $timeStatus = Invoke-AxiosContextSource 'windows_time_status' {
+    $timeStatus = Invoke-ArxirContextSource 'windows_time_status' {
         $value = (& w32tm.exe /query /status 2>&1 | Out-String).Trim()
 
         if ($LASTEXITCODE -ne 0) {
@@ -86,24 +86,24 @@ elseif ($timeServiceState -eq 'Stopped') {
     $timeSynchronizationState = 'service_not_running'
 }
 
-$culture = Invoke-AxiosContextSource 'culture' {
+$culture = Invoke-ArxirContextSource 'culture' {
     Get-Culture -ErrorAction Stop |
         Select-Object Name, DisplayName, EnglishName,
             NativeName, DateTimeFormat, NumberFormat
 } $null
 
-$uiCulture = Invoke-AxiosContextSource 'ui_culture' {
+$uiCulture = Invoke-ArxirContextSource 'ui_culture' {
     Get-UICulture -ErrorAction Stop |
         Select-Object Name, DisplayName, EnglishName, NativeName
 } $null
 
-$region = Invoke-AxiosContextSource 'region' {
+$region = Invoke-ArxirContextSource 'region' {
     Get-WinHomeLocation -ErrorAction Stop |
         Select-Object GeoId, HomeLocation
 } $null
 
 $languageList = @(
-    Invoke-AxiosContextSource 'user_languages' {
+    Invoke-ArxirContextSource 'user_languages' {
         @(Get-WinUserLanguageList -ErrorAction Stop)
     } @()
 )
@@ -121,7 +121,7 @@ $languages = @(
 )
 
 $profiles = @(
-    Invoke-AxiosContextSource 'network_profiles' {
+    Invoke-ArxirContextSource 'network_profiles' {
         Get-NetConnectionProfile -ErrorAction Stop |
             Select-Object -First 64 Name, InterfaceAlias,
                 InterfaceIndex,
@@ -132,7 +132,7 @@ $profiles = @(
 )
 
 $interfaces = @(
-    Invoke-AxiosContextSource 'network_interfaces' {
+    Invoke-ArxirContextSource 'network_interfaces' {
         Get-NetIPConfiguration -ErrorAction Stop |
             Select-Object -First 64 `
                 InterfaceAlias,
@@ -177,7 +177,7 @@ $interfaces = @(
 )
 
 $dhcp = @(
-    Invoke-AxiosContextSource 'dhcp' {
+    Invoke-ArxirContextSource 'dhcp' {
         Get-NetIPInterface -AddressFamily IPv4 -ErrorAction Stop |
             Select-Object -First 64 InterfaceAlias,
                 InterfaceIndex,

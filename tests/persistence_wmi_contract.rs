@@ -25,7 +25,7 @@ fn malformed_wmi_bindings_are_explicit_collection_errors() {
     assert!(source.contains("WMI binding is missing its Consumer property."));
     assert!(source.contains("WMI binding contains an empty Filter reference."));
     assert!(source.contains("WMI binding contains an empty Consumer reference."));
-    assert!(source.contains("Invoke-AxiosCollection 'wmi_filter_bindings'"));
+    assert!(source.contains("Invoke-ArxirCollection 'wmi_filter_bindings'"));
     assert!(source.contains("$collectionErrors"));
     assert!(source.contains("collection_status"));
     assert!(source.contains("collection_errors"));

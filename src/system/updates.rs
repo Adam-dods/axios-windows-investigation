@@ -12,9 +12,9 @@ pub fn collect() -> Value {
 $ErrorActionPreference = 'Stop'
 $maxHotfixes = {MAX_HOTFIXES}
 $maxPendingUpdates = {MAX_PENDING_UPDATES}
-$axiosCollectionErrors = New-Object System.Collections.Generic.List[string]
+$arxirCollectionErrors = New-Object System.Collections.Generic.List[string]
 
-function Invoke-AxiosOptional {{
+function Invoke-ArxirOptional {{
     param(
         [Parameter(Mandatory = $true)]
         [string]$Name,
@@ -28,7 +28,7 @@ function Invoke-AxiosOptional {{
         & $Action
     }}
     catch {{
-        $axiosCollectionErrors.Add("$Name collection failed: $($_.Exception.Message)")
+        $arxirCollectionErrors.Add("$Name collection failed: $($_.Exception.Message)")
         $Fallback
     }}
 }}
@@ -43,7 +43,7 @@ if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Aut
     $rebootReasons.Add('windows_update')
 }}
 
-$pendingFileRenameOperations = Invoke-AxiosOptional 'pending file rename operations' {{
+$pendingFileRenameOperations = Invoke-ArxirOptional 'pending file rename operations' {{
     $path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'
     $item = Get-ItemProperty -LiteralPath $path -ErrorAction Stop
     $property = $item.PSObject.Properties['PendingFileRenameOperations']
@@ -55,7 +55,7 @@ if ($pendingFileRenameOperations) {{
     $rebootReasons.Add('pending_file_rename_operations')
 }}
 
-$operatingSystem = Invoke-AxiosOptional 'operating system' {{
+$operatingSystem = Invoke-ArxirOptional 'operating system' {{
     $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
     $currentVersion = Get-ItemProperty `
         -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' `
@@ -73,7 +73,7 @@ $operatingSystem = Invoke-AxiosOptional 'operating system' {{
 }} ([PSCustomObject]@{{ available = $false }})
 
 $allHotfixes = @(
-    Invoke-AxiosOptional 'hotfixes' {{
+    Invoke-ArxirOptional 'hotfixes' {{
         $dateUnavailable = $false
         $entries = @(
             foreach ($hotfix in @(Get-CimInstance Win32_QuickFixEngineering -ErrorAction Stop)) {{
@@ -96,20 +96,20 @@ $allHotfixes = @(
             }}
         )
         if ($dateUnavailable) {{
-            $axiosCollectionErrors.Add('Some hotfix installation dates are unavailable; hotfix IDs were retained.')
+            $arxirCollectionErrors.Add('Some hotfix installation dates are unavailable; hotfix IDs were retained.')
         }}
         $entries | Sort-Object InstalledOn -Descending
     }} @()
 )
 $hotfixes = @($allHotfixes | Select-Object -First $maxHotfixes)
 
-$updateService = Invoke-AxiosOptional 'Windows Update service' {{
+$updateService = Invoke-ArxirOptional 'Windows Update service' {{
     Get-Service -Name wuauserv -ErrorAction Stop |
         Select-Object Name, Status, StartType
 }} ([PSCustomObject]@{{ available = $false }})
 
 $allPendingUpdates = @(
-    Invoke-AxiosOptional 'Windows Update Agent' {{
+    Invoke-ArxirOptional 'Windows Update Agent' {{
     $session = New-Object -ComObject Microsoft.Update.Session
     $searcher = $session.CreateUpdateSearcher()
     $result = $searcher.Search(
@@ -137,7 +137,7 @@ $allPendingUpdates = @(
 )
 $pendingUpdates = @($allPendingUpdates | Select-Object -First $maxPendingUpdates)
 
-$defender = Invoke-AxiosOptional 'Microsoft Defender' {{
+$defender = Invoke-ArxirOptional 'Microsoft Defender' {{
     $status = Get-MpComputerStatus -ErrorAction Stop
 
     [PSCustomObject]@{{
@@ -157,8 +157,8 @@ $defender = Invoke-AxiosOptional 'Microsoft Defender' {{
     schema_version = 2
     collector = 'axios_update_exposure'
     success = $true
-    collection_status = if ($axiosCollectionErrors.Count -eq 0) {{ 'complete' }} else {{ 'partial' }}
-    collection_errors = @($axiosCollectionErrors)
+    collection_status = if ($arxirCollectionErrors.Count -eq 0) {{ 'complete' }} else {{ 'partial' }}
+    collection_errors = @($arxirCollectionErrors)
     limits = @{{
         max_hotfixes = $maxHotfixes
         hotfixes_total = $allHotfixes.Count

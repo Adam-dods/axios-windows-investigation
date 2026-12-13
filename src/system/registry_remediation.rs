@@ -211,7 +211,7 @@ mod tests {
     fn removal_requires_explicit_approval() {
         let result = remove_registry_run_value(
             RegistryRunLocation::CurrentUserRun,
-            "AXIOS-Test".to_string(),
+            "ARXIR-Test".to_string(),
             ExecutionApproval {
                 explicitly_approved: false,
             },

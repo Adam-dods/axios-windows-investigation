@@ -2,7 +2,7 @@ use std::fs;
 
 #[test]
 fn administrator_exposure_audit_is_precise_cached_and_localization_safe() {
-    let source = fs::read_to_string("src/bin/axios-admin-exposure-audit.rs")
+    let source = fs::read_to_string("src/bin/arxir-admin-exposure-audit.rs")
         .expect("administrator exposure source should be readable");
 
     assert!(source.contains("$fileAclCache = @{}"));
@@ -17,11 +17,11 @@ fn administrator_exposure_audit_is_precise_cached_and_localization_safe() {
     );
 
     let resolver_start = source
-        .find("function Get-AxiosServiceRegistryPath")
+        .find("function Get-ArxirServiceRegistryPath")
         .expect("service registry resolver should exist");
 
     let resolver_end = source[resolver_start..]
-        .find("function Get-AxiosUnquotedCandidates")
+        .find("function Get-ArxirUnquotedCandidates")
         .map(|offset| resolver_start + offset)
         .expect("service registry resolver end should exist");
 
@@ -32,11 +32,11 @@ fn administrator_exposure_audit_is_precise_cached_and_localization_safe() {
     assert!(!resolver.contains(r"Registry::HKEY_LOCAL_MACHINE"));
 
     let assessment_start = source
-        .find("function Get-AxiosRegistryAclAssessment")
+        .find("function Get-ArxirRegistryAclAssessment")
         .expect("registry ACL assessment should exist");
 
     let assessment_end = source[assessment_start..]
-        .find("function Get-AxiosServiceRegistryPath")
+        .find("function Get-ArxirServiceRegistryPath")
         .map(|offset| assessment_start + offset)
         .expect("registry ACL assessment end should exist");
 

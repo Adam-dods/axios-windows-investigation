@@ -1,16 +1,16 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const USER: &str = include_str!("../installer/windows/Run-AXIOS-Standard-User-Audit.ps1");
-const DEVELOPER: &str = include_str!("../installer/windows/Run-AXIOS-Developer-Exposure-View.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const USER: &str = include_str!("../installer/windows/Run-Arxir-Standard-User-Audit.ps1");
+const DEVELOPER: &str = include_str!("../installer/windows/Run-Arxir-Developer-Exposure-View.ps1");
 const SECURITY: &str = include_str!("../src/system/security_posture.rs");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
 
 #[test]
 fn console_results_survive_until_the_powershell_session_exits() {
-    assert!(LAUNCHER.contains("AXIOS_SESSION_DIRECTORY"));
+    assert!(LAUNCHER.contains("ARXIR_SESSION_DIRECTORY"));
     assert!(LAUNCHER.contains("Register-EngineEvent"));
     assert!(LAUNCHER.contains("PowerShell.Exiting"));
-    assert!(LAUNCHER.contains("AXIOS-Session-{0}"));
+    assert!(LAUNCHER.contains("ARXIR-Session-{0}"));
     assert!(LAUNCHER.contains("AddDays(-1)"));
     assert!(!LAUNCHER.contains("$TemporaryOutputDirectory"));
 }
@@ -28,9 +28,9 @@ fn standard_user_console_displays_decisions_not_machine_flags() {
     assert!(USER.contains("VISIBILITY LIMITATIONS"));
     assert!(!USER.contains("Write-Host \"RECOMMENDED ACTIONS\""));
     assert!(!USER.contains("Write-Host (\"Response actions"));
-    assert!(USER.contains("Write-AxiosEvidenceRows"));
+    assert!(USER.contains("Write-ArxirEvidenceRows"));
     assert!(USER.contains("-Value $Finding"));
-    assert!(USER.contains("$env:AXIOS_CONSOLE_SESSION -ne \"1\""));
+    assert!(USER.contains("$env:ARXIR_CONSOLE_SESSION -ne \"1\""));
 }
 
 #[test]
@@ -38,20 +38,20 @@ fn results_display_evidence_rows_without_console_file_paths() {
     assert!(LAYER.contains("VERIFIED SECURITY FINDINGS"));
     assert!(LAYER.contains("COLLECTION COVERAGE"));
     assert!(LAYER.contains("$Evidence.PSObject.Properties"));
-    assert!(LAYER.contains("$env:AXIOS_CONSOLE_SESSION -ne \"1\""));
+    assert!(LAYER.contains("$env:ARXIR_CONSOLE_SESSION -ne \"1\""));
 }
 
 #[test]
 fn session_results_hide_internal_paths_and_machine_receipts() {
     assert!(LAYER.contains("Assessment             :"));
-    assert!(LAYER.contains("$env:AXIOS_CONSOLE_SESSION -ne \"1\""));
+    assert!(LAYER.contains("$env:ARXIR_CONSOLE_SESSION -ne \"1\""));
     assert!(LAYER.contains("Source result"));
     assert!(LAYER.contains("ConvertTo-Json -Depth 12 -Compress"));
 }
 
 #[test]
 fn developer_output_is_concise_and_verified_self_activity_is_suppressed() {
-    assert!(DEVELOPER.contains("Get-AxiosTrustedPackageHashes"));
+    assert!(DEVELOPER.contains("Get-ArxirTrustedPackageHashes"));
     assert!(DEVELOPER.contains("Get-FileHash"));
     assert!(DEVELOPER.contains("SHA256SUMS.txt"));
     assert!(DEVELOPER.contains("Verified self activity"));
@@ -67,13 +67,13 @@ fn developer_output_is_concise_and_verified_self_activity_is_suppressed() {
 
 #[test]
 fn unavailable_secure_boot_state_remains_unknown() {
-    assert!(SECURITY.contains("$secureBoot = Get-AxiosObservedValue \"secure_boot\""));
+    assert!(SECURITY.contains("$secureBoot = Get-ArxirObservedValue \"secure_boot\""));
     assert!(SECURITY.contains("available = $null\n    enabled = $null"));
 }
 
 #[test]
 fn results_include_developer_exposure_and_never_print_empty_priority() {
-    assert!(LAYER.contains("\"AXIOS-Developer-Exposure-*.json\""));
+    assert!(LAYER.contains("\"ARXIR-Developer-Exposure-*.json\""));
     assert!(LAYER.contains("-Name \"collection_gaps\""));
     assert!(LAYER.contains("$Priority = \"review\""));
     assert!(LAYER.contains("$Priority = \"context\""));
@@ -100,11 +100,11 @@ fn user_collected_data_supports_reports_without_summary_objects() {
 fn results_flatten_structured_gaps_and_skip_empty_titles() {
     assert!(LAYER.contains("$NormalizedErrors ="));
     assert!(LAYER.contains("[System.Collections.Generic.List[string]]::new()"));
-    assert!(LAYER.contains("function Add-AxiosCoverageMessage"));
-    assert!(LAYER.contains("Add-AxiosCoverageMessage -Value $RawError"));
+    assert!(LAYER.contains("function Add-ArxirCoverageMessage"));
+    assert!(LAYER.contains("Add-ArxirCoverageMessage -Value $RawError"));
     assert!(LAYER.contains("$Value.PSObject.Properties"));
     assert!(LAYER.contains("$HiddenCoverageFields"));
-    assert!(LAYER.contains("Add-AxiosCoverageMessage `"));
+    assert!(LAYER.contains("Add-ArxirCoverageMessage `"));
     assert!(LAYER.contains("\"title\","));
     assert!(LAYER.contains("\"label\","));
     assert!(LAYER.contains("\"finding\","));
@@ -134,7 +134,7 @@ fn results_use_professional_grouped_security_reporting() {
     assert!(!LAYER.contains("Unresolved localized name"));
     assert!(LAYER.contains("$DisplayFindings"));
     assert!(LAYER.contains("Sort-Object Domain"));
-    assert!(!LAYER.contains("Write-Host \"AXIOS LATEST RESULT\""));
+    assert!(!LAYER.contains("Write-Host \"ARXIR LATEST RESULT\""));
 }
 
 #[test]
@@ -169,7 +169,7 @@ fn results_deduplicate_findings_and_preserve_all_sources() {
 
 #[test]
 fn results_render_structured_evidence_without_raw_powershell_objects() {
-    assert!(LAYER.contains("function Write-AxiosResultEvidenceValue"));
+    assert!(LAYER.contains("function Write-ArxirResultEvidenceValue"));
     assert!(LAYER.contains("$NestedProperty.Value"));
     assert!(LAYER.contains("structured evidence"));
     assert!(!LAYER.contains("$Value = [string]$Property.Value"));
@@ -178,7 +178,7 @@ fn results_render_structured_evidence_without_raw_powershell_objects() {
 #[test]
 fn developer_context_is_derived_from_actual_windows_token() {
     assert!(DEVELOPER.contains("$IsAdministrator"));
-    assert!(DEVELOPER.contains("$AxiosExecutionContext"));
+    assert!(DEVELOPER.contains("$ArxirExecutionContext"));
     assert!(!DEVELOPER.contains("Execution context      : Standard user"));
 }
 
@@ -206,15 +206,15 @@ fn developer_property_names_use_case_sensitive_camel_case_splitting() {
 fn every_console_mode_hides_paths_and_machine_receipts_by_default() {
     assert!(
         LAYER
-            .matches("$env:AXIOS_CONSOLE_SESSION -ne \"1\"")
+            .matches("$env:ARXIR_CONSOLE_SESSION -ne \"1\"")
             .count()
             >= 5
     );
     assert!(
         NETWORK
-            .matches("$env:AXIOS_CONSOLE_SESSION -ne \"1\"")
+            .matches("$env:ARXIR_CONSOLE_SESSION -ne \"1\"")
             .count()
             >= 2
     );
-    assert!(USER.matches("$env:AXIOS_CONSOLE_SESSION -ne \"1\"").count() >= 2);
+    assert!(USER.matches("$env:ARXIR_CONSOLE_SESSION -ne \"1\"").count() >= 2);
 }

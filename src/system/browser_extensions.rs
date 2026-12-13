@@ -18,7 +18,7 @@ $collectionErrors = [System.Collections.Generic.List[string]]::new()
 $entries = [System.Collections.Generic.List[object]]::new()
 $extensionScanTruncated = $false
 
-function Add-AxiosBrowserError {{
+function Add-ArxirBrowserError {{
     param(
         [string]$Source,
         [System.Management.Automation.ErrorRecord]$ErrorRecord
@@ -27,7 +27,7 @@ function Add-AxiosBrowserError {{
     $collectionErrors.Add(("{{0}}: {{1}}" -f $Source, $ErrorRecord.Exception.Message))
 }}
 
-function Resolve-AxiosManifestMessage {{
+function Resolve-ArxirManifestMessage {{
     param(
         [System.IO.DirectoryInfo]$VersionDirectory,
         [object]$Manifest,
@@ -119,7 +119,7 @@ $roots = @(
         }}
     }}
     catch {{
-        Add-AxiosBrowserError ("browser_root:{{0}}" -f $root.browser) $_
+        Add-ArxirBrowserError ("browser_root:{{0}}" -f $root.browser) $_
         continue
     }}
 
@@ -137,7 +137,7 @@ $roots = @(
         }}
     }}
     catch {{
-        Add-AxiosBrowserError ("browser_profiles:{{0}}" -f $root.browser) $_
+        Add-ArxirBrowserError ("browser_profiles:{{0}}" -f $root.browser) $_
         continue
     }}
 
@@ -155,7 +155,7 @@ $roots = @(
             )
         }}
         catch {{
-            Add-AxiosBrowserError (
+            Add-ArxirBrowserError (
                 "browser_extensions:{{0}}:{{1}}" -f $root.browser, $profile.Name
             ) $_
             continue
@@ -194,12 +194,12 @@ $roots = @(
                 $manifest = Get-Content -LiteralPath $manifestPath -Encoding UTF8 -Raw -ErrorAction Stop |
                     ConvertFrom-Json -ErrorAction Stop
 
-                $ResolvedName = Resolve-AxiosManifestMessage `
+                $ResolvedName = Resolve-ArxirManifestMessage `
                     -VersionDirectory $versionDirectory `
                     -Manifest $manifest `
                     -Value ([string]$manifest.name)
 
-                $ResolvedDescription = Resolve-AxiosManifestMessage `
+                $ResolvedDescription = Resolve-ArxirManifestMessage `
                     -VersionDirectory $versionDirectory `
                     -Manifest $manifest `
                     -Value ([string]$manifest.description)
@@ -229,7 +229,7 @@ $roots = @(
                 }})
             }}
             catch {{
-                Add-AxiosBrowserError (
+                Add-ArxirBrowserError (
                     "browser_manifest:{{0}}:{{1}}:{{2}}" -f `
                         $root.browser, $profile.Name, $extensionDirectory.Name
                 ) $_

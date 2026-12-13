@@ -1,8 +1,8 @@
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
-const DEVELOPER: &str = include_str!("../installer/windows/Run-AXIOS-Developer-Exposure-View.ps1");
+const DEVELOPER: &str = include_str!("../installer/windows/Run-Arxir-Developer-Exposure-View.ps1");
 
 #[test]
 fn raw_and_unique_context_counts_are_labeled_truthfully() {

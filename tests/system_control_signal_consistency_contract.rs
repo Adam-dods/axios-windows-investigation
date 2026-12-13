@@ -1,4 +1,4 @@
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn system_layer_derives_control_findings_from_security_evidence() {

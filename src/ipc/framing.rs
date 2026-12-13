@@ -44,11 +44,11 @@ mod tests {
     fn frame_round_trip() {
         let mut buffer = Vec::new();
 
-        write_frame(&mut buffer, b"axios").unwrap();
+        write_frame(&mut buffer, b"arxir").unwrap();
 
         let mut reader = Cursor::new(buffer);
 
-        assert_eq!(read_frame(&mut reader).unwrap(), b"axios");
+        assert_eq!(read_frame(&mut reader).unwrap(), b"arxir");
     }
 
     #[test]

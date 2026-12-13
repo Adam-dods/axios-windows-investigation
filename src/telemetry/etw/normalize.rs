@@ -1,6 +1,6 @@
 use crate::telemetry::{
     etw::providers::KernelProvider,
-    timeline::{AxiosEvent, EventCategory, EventSeverity},
+    timeline::{ArxirEvent, EventCategory, EventSeverity},
 };
 use serde::{Deserialize, Serialize};
 
@@ -17,11 +17,11 @@ pub struct RawEtwEvent {
     pub details: serde_json::Value,
 }
 
-pub fn normalize(raw: RawEtwEvent) -> AxiosEvent {
+pub fn normalize(raw: RawEtwEvent) -> ArxirEvent {
     let risk_score = event_risk_score(&raw);
     let severity = severity_from_score(risk_score);
 
-    AxiosEvent {
+    ArxirEvent {
         schema_version: 1,
         event_id: format!(
             "etw-{}-{}-{}",

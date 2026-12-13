@@ -1,15 +1,15 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
-const NETWORK_RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const NETWORK_SOURCE: &str = include_str!("../src/bin/axios-network-deep-review.rs");
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
+const NETWORK_RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const NETWORK_SOURCE: &str = include_str!("../src/bin/arxir-network-deep-review.rs");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn save_is_opt_in_and_console_runs_use_a_cleanup_bound_session() {
     assert!(LAUNCHER.contains("[switch]$Save"));
-    assert!(LAUNCHER.contains("AXIOS parameter -OutputDirectory requires -Save."));
-    assert!(LAUNCHER.contains("AXIOS-Session-{0}"));
-    assert!(LAUNCHER.contains("AXIOS_SESSION_DIRECTORY"));
+    assert!(LAUNCHER.contains("ARXIR parameter -OutputDirectory requires -Save."));
+    assert!(LAUNCHER.contains("ARXIR-Session-{0}"));
+    assert!(LAUNCHER.contains("ARXIR_SESSION_DIRECTORY"));
     assert!(LAUNCHER.contains("PowerShell.Exiting"));
     assert!(LAUNCHER.contains("$SessionOutputDirectory"));
     assert!(LAUNCHER.contains("-Recurse"));

@@ -1,7 +1,7 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const VIEWER: &str = include_str!("../src/bin/axios-developer-credential-view.rs");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const VIEWER: &str = include_str!("../src/bin/arxir-developer-credential-view.rs");
 const BUILD: &str = include_str!("../scripts/build-windows-complete-investigation.sh");
 
 #[test]
@@ -14,8 +14,8 @@ fn exact_one_line_developer_command_is_supported() {
 
 #[test]
 fn private_view_is_isolated_from_normal_collectors() {
-    assert!(!COMPLETE.contains("axios-developer-credential-view"));
-    assert!(!NETWORK.contains("axios-developer-credential-view"));
+    assert!(!COMPLETE.contains("arxir-developer-credential-view"));
+    assert!(!NETWORK.contains("arxir-developer-credential-view"));
     assert!(!COMPLETE.contains("DeveloperCredentialView"));
     assert!(!NETWORK.contains("DeveloperCredentialView"));
 }
@@ -31,7 +31,7 @@ fn viewer_uses_authenticated_native_encryption_without_a_fixed_secret() {
 
 #[test]
 fn release_package_contains_private_viewer() {
-    assert!(BUILD.contains("axios-developer-credential-view"));
+    assert!(BUILD.contains("arxir-developer-credential-view"));
 }
 
 #[test]

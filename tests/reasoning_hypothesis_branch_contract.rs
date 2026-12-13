@@ -1,4 +1,4 @@
-use axios_core::reasoning::{
+use arxir_core::reasoning::{
     evaluate_hypotheses, BranchEvidence, BranchState, HypothesisInput, HypothesisKind, Score,
 };
 
@@ -92,7 +92,7 @@ fn contradiction_reduces_branch_score() {
 #[test]
 fn branch_engine_has_no_automatic_malware_confirmation() {
     let module = include_str!("../src/reasoning/hypothesis.rs");
-    let reasoning = include_str!("../src/bin/axios-reasoning-web.rs");
+    let reasoning = include_str!("../src/bin/arxir-reasoning-web.rs");
 
     assert!(!module.contains("MalwareConfirmed"));
     assert!(reasoning.contains("\"malware_confirmed\": false"));

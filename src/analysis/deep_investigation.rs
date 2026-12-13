@@ -123,7 +123,7 @@ fn add_collection_failure(findings: &mut Vec<InvestigationFinding>, source: &str
             InvestigationClassification::NeedsReview,
             "low",
             format!("{source} collection failed"),
-            "This source could not be collected, so AXIOS cannot assess it.",
+            "This source could not be collected, so ARXIR cannot assess it.",
             value.clone(),
         ));
     }

@@ -3,7 +3,7 @@ use crate::telemetry::{
         normalize::{normalize, RawEtwEvent},
         providers::{default_providers, EtwProviderConfig, KernelProvider},
     },
-    timeline::AxiosEvent,
+    timeline::ArxirEvent,
 };
 use anyhow::Result;
 use chrono::Utc;
@@ -68,7 +68,7 @@ impl EtwSession {
         Ok(())
     }
 
-    pub fn ingest(&mut self, raw_event: RawEtwEvent) -> Result<AxiosEvent> {
+    pub fn ingest(&mut self, raw_event: RawEtwEvent) -> Result<ArxirEvent> {
         if self.state != EtwSessionState::Running {
             self.events_dropped += 1;
             anyhow::bail!("ETW session is not running");
@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn session_starts_and_stops() {
-        let mut session = EtwSession::new("AXIOS-Kernel");
+        let mut session = EtwSession::new("ARXIR-Kernel");
 
         session.start().unwrap();
 
@@ -156,7 +156,7 @@ mod tests {
 
     #[test]
     fn running_session_normalizes_event() {
-        let mut session = EtwSession::new("AXIOS-Kernel");
+        let mut session = EtwSession::new("ARXIR-Kernel");
         session.start().unwrap();
 
         let normalized = session.ingest(event(KernelProvider::Process)).unwrap();
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn stopped_session_drops_event() {
-        let mut session = EtwSession::new("AXIOS-Kernel");
+        let mut session = EtwSession::new("ARXIR-Kernel");
 
         assert!(session.ingest(event(KernelProvider::Process)).is_err());
 
@@ -176,7 +176,7 @@ mod tests {
 
     #[test]
     fn disabled_provider_drops_event() {
-        let mut session = EtwSession::new("AXIOS-Kernel");
+        let mut session = EtwSession::new("ARXIR-Kernel");
         session.start().unwrap();
 
         session.set_provider(KernelProvider::Registry, false);

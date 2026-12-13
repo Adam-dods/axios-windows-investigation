@@ -1,8 +1,8 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
 #[test]
 fn launcher_declares_the_real_powershell_requirement() {
-    assert!(LAUNCHER.contains("$AxiosMinimumPowerShellVersion"));
+    assert!(LAUNCHER.contains("$ArxirMinimumPowerShellVersion"));
     assert!(LAUNCHER.contains("[version]\"5.1\""));
     assert!(LAUNCHER.contains("Windows 7 and Windows 8 require Windows Management Framework 5.1."));
 }
@@ -11,7 +11,7 @@ fn launcher_declares_the_real_powershell_requirement() {
 fn launcher_detects_operating_system_architecture_without_personal_paths() {
     assert!(LAUNCHER.contains("[Environment]::OSVersion.Version"));
     assert!(LAUNCHER.contains("[Environment]::Is64BitOperatingSystem"));
-    assert!(LAUNCHER.contains("$AxiosOperatingSystemArchitecture"));
+    assert!(LAUNCHER.contains("$ArxirOperatingSystemArchitecture"));
 }
 
 #[test]

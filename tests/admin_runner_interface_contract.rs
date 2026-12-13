@@ -1,7 +1,7 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
 const ADMIN_RUNNER: &str =
-    include_str!("../installer/windows/Run-AXIOS-Administrator-Exposure-Audit.ps1");
+    include_str!("../installer/windows/Run-Arxir-Administrator-Exposure-Audit.ps1");
 
 #[test]
 fn administrator_mode_routes_to_the_full_privileged_investigation() {
@@ -13,11 +13,11 @@ fn administrator_mode_routes_to_the_full_privileged_investigation() {
         .next()
         .expect("administrator branch must terminate before Network");
 
-    assert!(administrator_branch.contains("Run-AXIOS-Complete-Investigation.ps1"));
+    assert!(administrator_branch.contains("Run-Arxir-Complete-Investigation.ps1"));
     assert!(administrator_branch.contains("-MaxFiles $MaxFiles"));
     assert!(administrator_branch.contains("-AuditMode $AuditMode"));
     assert!(administrator_branch.contains("-OutputDirectory $OutputDirectory"));
-    assert!(!administrator_branch.contains("Run-AXIOS-Administrator-Exposure-Audit.ps1"));
+    assert!(!administrator_branch.contains("Run-Arxir-Administrator-Exposure-Audit.ps1"));
 }
 #[test]
 fn administrator_runner_requires_elevation() {
@@ -28,7 +28,7 @@ fn administrator_runner_requires_elevation() {
 #[test]
 fn administrator_runner_is_strictmode_safe() {
     assert!(ADMIN_RUNNER.contains("Set-StrictMode -Version 2.0"));
-    assert!(ADMIN_RUNNER.contains("function Get-AxiosOptionalProperty"));
+    assert!(ADMIN_RUNNER.contains("function Get-ArxirOptionalProperty"));
     assert!(!ADMIN_RUNNER.contains("$Report.summary.findings"));
     assert!(!ADMIN_RUNNER.contains("$Report.collection_status)"));
 }
@@ -43,7 +43,7 @@ fn administrator_runner_returns_compact_receipt() {
 
 #[test]
 fn administrator_runner_uses_utf8() {
-    assert!(ADMIN_RUNNER.contains("[Console]::InputEncoding = $AxiosUtf8"));
-    assert!(ADMIN_RUNNER.contains("[Console]::OutputEncoding = $AxiosUtf8"));
-    assert!(ADMIN_RUNNER.contains("$OutputEncoding = $AxiosUtf8"));
+    assert!(ADMIN_RUNNER.contains("[Console]::InputEncoding = $ArxirUtf8"));
+    assert!(ADMIN_RUNNER.contains("[Console]::OutputEncoding = $ArxirUtf8"));
+    assert!(ADMIN_RUNNER.contains("$OutputEncoding = $ArxirUtf8"));
 }

@@ -1,4 +1,4 @@
-const DEVELOPER: &str = include_str!("../installer/windows/Run-AXIOS-Developer-Exposure-View.ps1");
+const DEVELOPER: &str = include_str!("../installer/windows/Run-Arxir-Developer-Exposure-View.ps1");
 
 use std::fs;
 use std::path::{Path, PathBuf};

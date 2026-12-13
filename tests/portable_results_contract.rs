@@ -1,4 +1,4 @@
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn complete_investigation_writes_a_bounded_portable_result() {
@@ -11,7 +11,7 @@ fn complete_investigation_writes_a_bounded_portable_result() {
 
     assert!(result_build < completion);
     assert!(RUNNER.contains("$PortableResultsMaximumBytes = 2500000"));
-    assert!(RUNNER.contains("AXIOS-Investigation-Results-{0}.json"));
+    assert!(RUNNER.contains("ARXIR-Investigation-Results-{0}.json"));
     assert!(RUNNER.contains("findings_omitted_due_to_size"));
     assert!(RUNNER.contains("collection_errors_omitted"));
     assert!(RUNNER.contains("portable_results_size_bytes"));
@@ -34,10 +34,10 @@ fn portable_result_preserves_precision_and_evidence_references() {
 
 #[test]
 fn portable_result_tolerates_reports_without_optional_summary() {
-    let runner = std::fs::read_to_string("installer/windows/Run-AXIOS-Complete-Investigation.ps1")
+    let runner = std::fs::read_to_string("installer/windows/Run-Arxir-Complete-Investigation.ps1")
         .expect("complete investigation runner should be readable");
 
-    assert!(runner.contains("function Get-AxiosOptionalProperty"));
+    assert!(runner.contains("function Get-ArxirOptionalProperty"));
 
     assert!(runner.contains("PSObject.Properties[$Name]"));
 
@@ -49,10 +49,10 @@ fn portable_result_tolerates_reports_without_optional_summary() {
 
 #[test]
 fn portable_builder_handles_every_optional_report_and_finding_field() {
-    let runner = std::fs::read_to_string("installer/windows/Run-AXIOS-Complete-Investigation.ps1")
+    let runner = std::fs::read_to_string("installer/windows/Run-Arxir-Complete-Investigation.ps1")
         .expect("complete runner should be readable");
 
-    assert!(runner.contains("function Get-AxiosOptionalPath"));
+    assert!(runner.contains("function Get-ArxirOptionalPath"));
     assert!(runner.contains("$Current.PSObject.Properties[$Name]"));
 
     for unsafe_access in [
