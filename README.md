@@ -4,7 +4,7 @@
 
 ### Windows Investigation Platform
 
-> **Rename in progress:** AXIOS (`axios-windows-investigation`) is becoming Arxir (`arxir`). The current published v2026.12.04 package still uses the AXIOS filenames and commands. Arxir commands below apply to a newly built Arxir candidate after its Windows checks pass. Existing report schemas and collector identifiers remain compatible.
+> **Renamed project:** AXIOS (`axios-windows-investigation`) is now Arxir (`arxir`). The current published v2026.12.04 package still uses the AXIOS filenames and commands. Arxir commands below apply to a newly built Arxir candidate after its Windows checks pass. Existing report schemas and collector identifiers remain compatible.
 
 **Evidence first. Honest about what it can't see.**
 
