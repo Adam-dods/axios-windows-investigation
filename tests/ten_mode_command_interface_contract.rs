@@ -1,8 +1,8 @@
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
 
-const LAYER_RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const LAYER_RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
-const COMMANDS: &str = include_str!("../installer/windows/AXIOS-COMMANDS.txt");
+const COMMANDS: &str = include_str!("../installer/windows/Arxir-COMMANDS.txt");
 
 const BUILD: &str = include_str!("../scripts/build-windows-complete-investigation.sh");
 
@@ -64,7 +64,7 @@ fn focused_public_modes_use_the_shared_layer_runner() {
         );
     }
 
-    assert!(LAUNCHER.contains("Run-AXIOS-Layer.ps1"));
+    assert!(LAUNCHER.contains("Run-Arxir-Layer.ps1"));
 }
 
 #[test]
@@ -139,5 +139,5 @@ fn results_separate_context_from_important_findings() {
 
 #[test]
 fn package_contains_layer_runner() {
-    assert!(BUILD.contains("$ROOT/scripts/Run-AXIOS-Layer.ps1"));
+    assert!(BUILD.contains("$ROOT/scripts/Run-Arxir-Layer.ps1"));
 }

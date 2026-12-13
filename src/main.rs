@@ -1,12 +1,12 @@
 use anyhow::Result;
-use axios_core::{analysis, network, persistence, security, storage, system, telemetry};
+use arxir_core::{analysis, network, persistence, security, storage, system, telemetry};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(
-    name = "axios-core",
+    name = "arxir-core",
     version,
-    about = "AXIOS Windows System Operations Engine"
+    about = "ARXIR Windows System Operations Engine"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -18,7 +18,7 @@ enum CliCommand {
     Status,
 
     Collect {
-        #[arg(short, long, default_value = "axios-system.json")]
+        #[arg(short, long, default_value = "arxir-system.json")]
         output: String,
     },
 
@@ -51,7 +51,7 @@ enum CliCommand {
     BaselineCreate {
         snapshot: String,
 
-        #[arg(short, long, default_value = "axios-baseline.json")]
+        #[arg(short, long, default_value = "arxir-baseline.json")]
         output: String,
     },
 
@@ -80,7 +80,7 @@ enum CliCommand {
     },
 
     Monitor {
-        #[arg(short, long, default_value = "axios-timeline.jsonl")]
+        #[arg(short, long, default_value = "arxir-timeline.jsonl")]
         output: String,
 
         #[arg(short, long, default_value_t = 1)]
@@ -207,7 +207,7 @@ fn write_or_print<T: serde::Serialize>(value: &T, output: Option<String>) -> Res
     if let Some(output_path) = output {
         std::fs::write(&output_path, serde_json::to_string_pretty(value)?)?;
 
-        println!("AXIOS output saved: {}", output_path);
+        println!("ARXIR output saved: {}", output_path);
         Ok(())
     } else {
         print_json(value)

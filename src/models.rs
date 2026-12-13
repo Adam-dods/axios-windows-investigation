@@ -26,7 +26,7 @@ pub struct ProcessRecord {
 }
 
 #[derive(Debug, Serialize)]
-pub struct AxiosSnapshot {
+pub struct ArxirSnapshot {
     pub schema_version: u32,
     pub axios_version: String,
     pub timestamp: String,

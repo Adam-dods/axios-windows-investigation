@@ -10,7 +10,7 @@ pub fn collect() -> Value {
 $ErrorActionPreference = 'Stop'
 $collectionErrors = [System.Collections.Generic.List[string]]::new()
 
-function Get-AxiosPersistenceValue {
+function Get-ArxirPersistenceValue {
     param(
         [string]$Source,
         [scriptblock]$Operation,
@@ -28,14 +28,14 @@ function Get-AxiosPersistenceValue {
     }
 }
 
-$winlogon = Get-AxiosPersistenceValue 'winlogon' {
+$winlogon = Get-ArxirPersistenceValue 'winlogon' {
     Get-ItemProperty `
         -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' `
         -ErrorAction Stop |
         Select-Object Shell, Userinit, AutoRestartShell, LegalNoticeCaption
 } $null
 
-$appInit = Get-AxiosPersistenceValue 'app_init' {
+$appInit = Get-ArxirPersistenceValue 'app_init' {
     Get-ItemProperty `
         -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' `
         -ErrorAction Stop |
@@ -43,7 +43,7 @@ $appInit = Get-AxiosPersistenceValue 'app_init' {
 } $null
 
 $ifeoDebuggers = @(
-    Get-AxiosPersistenceValue 'image_file_execution_options' {
+    Get-ArxirPersistenceValue 'image_file_execution_options' {
         Get-ChildItem `
             -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' `
             -ErrorAction Stop |

@@ -1,5 +1,5 @@
 <!--
-Thank you for improving AXIOS.
+Thank you for improving ARXIR.
 Keep each pull request focused on ONE change.
 Do not include passwords, credentials, encryption keys, personal paths,
 host names, or unrelated machine data.
@@ -36,7 +36,7 @@ Closes #
 
 ## Scope
 
-- **Relevant AXIOS mode or component:**
+- **Relevant ARXIR mode or component:**
 - **Windows version or environment tested:**
 - **Execution context tested:** Standard user / Administrator
 

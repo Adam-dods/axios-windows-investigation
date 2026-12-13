@@ -1,6 +1,6 @@
-const KERNEL: &str = include_str!("../src/bin/axios-kernel-runtime-integrity.rs");
-const REASONING: &str = include_str!("../src/bin/axios-reasoning-web.rs");
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const KERNEL: &str = include_str!("../src/bin/arxir-kernel-runtime-integrity.rs");
+const REASONING: &str = include_str!("../src/bin/arxir-reasoning-web.rs");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn kernel_runtime_artifacts_reach_reasoning_web() {

@@ -1,9 +1,9 @@
 [package]
-name = "axios-core"
+name = "arxir-core"
 version = "2026.12.4"
 edition = "2021"
 description = "Windows endpoint investigation and forensic evidence correlation platform"
-repository = "https://github.com/Adam-dods/axios-windows-investigation"
+repository = "https://github.com/Adam-dods/arxir"
 readme = "README.md"
 license-file = "LICENSE"
 keywords = ["windows", "security", "forensics", "incident-response"]

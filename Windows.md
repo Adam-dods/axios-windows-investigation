@@ -1,6 +1,6 @@
 # Windows Requirements and Privileges
 
-Setup, privileges, visibility, and common runtime problems for AXIOS on Windows. For every mode and parameter, see [Commands.md](Commands.md).
+Setup, privileges, visibility, and common runtime problems for ARXIR on Windows. For every mode and parameter, see [Commands.md](Commands.md).
 
 > **More privilege can increase visibility. It never makes incomplete evidence complete.**
 
@@ -8,7 +8,7 @@ Setup, privileges, visibility, and common runtime problems for AXIOS on Windows.
 
 | Question | Answer |
 |---|---|
-| Installation required? | No. Extract the release CMD into Downloads, then run `axios.cmd`. |
+| Installation required? | No. Extract the release CMD into Downloads, then run `arxir.cmd`. |
 | Administrator required? | Only for `Administrator` mode and options that explicitly say so. |
 | Works as a standard user? | Yes. Protected evidence is reported as unavailable. |
 | Elevation guarantees full visibility? | No. Windows protections, missing APIs, and collection limits still apply. |
@@ -17,30 +17,30 @@ Setup, privileges, visibility, and common runtime problems for AXIOS on Windows.
 
 ## Setup
 
-Download the [v2026.12.04 CMD asset](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) into Downloads. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download a validated `arxir.cmd` candidate from the [Windows build workflow](https://github.com/Adam-dods/arxir/actions/workflows/windows-release-build.yml) into Downloads. The published v2026.12.04 package still uses the AXIOS name. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
-.\axios-windows-investigation.cmd
-cd .\AXIOS\axios-windows-investigation
-.\axios.cmd -Mode User
+.\arxir.cmd
+cd .\ARXIR\arxir
+.\arxir.cmd -Mode User
 ```
 
-The CMD extracts once without starting an investigation. `-Mode User` then displays its result directly in the terminal. The extracted folder contains `axios.cmd` and `axios.ps1`; keep it intact. For later sessions, enter the extracted folder and run the mode you want.
+The CMD extracts once without starting an investigation. `-Mode User` then displays its result directly in the terminal. The extracted folder contains `arxir.cmd` and `arxir.ps1`; keep it intact. For later sessions, enter the extracted folder and run the mode you want.
 
 ### Verify the download
 
 ```powershell
-(Get-FileHash "$env:USERPROFILE\Downloads\axios-windows-investigation.cmd" -Algorithm SHA256).Hash
+(Get-FileHash "$env:USERPROFILE\Downloads\arxir.cmd" -Algorithm SHA256).Hash
 ```
 
-Expected SHA-256: `a4a02b560f1ce42735f5298552f36c2a745f8696510b1579d33aceeb806d278c`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.12.04/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
+Compare this hash with `arxir.cmd.sha256` from the same successful build before running the CMD. The old AXIOS release checksum does not apply to Arxir. A matching checksum confirms the download matches the build digest; it does not prove the program is safe.
 
 ---
 
 ## Privileges and visibility
 
-Running a command and collecting every source are different things. A standard user can run most modes, but Windows may deny access to protected processes, firewall rules, system locations, or security configuration. AXIOS reports that limit instead of treating missing evidence as clean.
+Running a command and collecting every source are different things. A standard user can run most modes, but Windows may deny access to protected processes, firewall rules, system locations, or security configuration. ARXIR reports that limit instead of treating missing evidence as clean.
 
 | Mode | Standard | Elevated | Purpose |
 |---|:---:|:---:|---|
@@ -69,26 +69,26 @@ Some Network options need elevation even though plain `Network` mode doesn't; ch
 **Standard user** (from the extracted folder):
 
 ```powershell
-.\axios.cmd -Mode User
+.\arxir.cmd -Mode User
 ```
 
 **Network instead:**
 
 ```powershell
-.\axios.cmd -Mode Network
+.\arxir.cmd -Mode Network
 ```
 
 **Narrower system review, no elevation:**
 
 ```powershell
-.\axios.cmd -Mode User -Focus SystemQuick
+.\arxir.cmd -Mode User -Focus SystemQuick
 ```
 
 **Complete investigation:** open **PowerShell as Administrator**, then:
 
 ```powershell
-cd ~/Downloads/AXIOS/axios-windows-investigation
-.\axios.cmd -Mode Administrator
+cd ~/Downloads/ARXIR/arxir
+.\arxir.cmd -Mode Administrator
 ```
 
 ---
@@ -111,14 +111,14 @@ A completed command means its bounded workflow finished. It does **not** mean ev
 
 ## Results and saved evidence
 
-- `axios.cmd` caches the latest result per user across CMD sessions and deletes entries older than one day.
-- `axios.ps1` keeps unsaved evidence in the current PowerShell session only; run `Results` in that same session.
+- `arxir.cmd` caches the latest result per user across CMD sessions and deletes entries older than one day.
+- `arxir.ps1` keeps unsaved evidence in the current PowerShell session only; run `Results` in that same session.
 - Running another assessment changes what `Results` opens.
 - Add `-Save` to keep and compare evidence. Saved reports can contain sensitive machine data.
 
 ```powershell
-.\axios.cmd -Mode User -Save
-.\axios.cmd -Mode Results
+.\arxir.cmd -Mode User -Save
+.\arxir.cmd -Mode Results
 ```
 
 ---
@@ -132,9 +132,9 @@ Evidence varies by Windows version, edition, configuration, privilege level, sec
 | `Administrator` rejected | Open an elevated PowerShell and run it from the extracted folder. |
 | Package validation fails | Compare the CMD hash, then extract the official package again into a clean folder. |
 | Report is `partial` | Read its limits and collection errors. Partial is not automatically a software failure. |
-| `Results` finds nothing | Run an assessment first. Use the same session for `axios.ps1`, or the `axios.cmd` cache. |
+| `Results` finds nothing | Run an assessment first. Use the same session for `arxir.ps1`, or the `arxir.cmd` cache. |
 | Code Integrity or policy blocks a component | Record the exact error and component. **Do not disable Windows protections** to force execution. |
 
 ---
 
-Use AXIOS only on systems you own or are authorized to investigate. Read [SECURITY.md](SECURITY.md) before sharing a vulnerability or investigation evidence.
+Use ARXIR only on systems you own or are authorized to investigate. Read [SECURITY.md](SECURITY.md) before sharing a vulnerability or investigation evidence.

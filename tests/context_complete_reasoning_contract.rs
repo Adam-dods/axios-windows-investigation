@@ -1,5 +1,5 @@
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
-const REASONING: &str = include_str!("../src/bin/axios-reasoning-web.rs");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
+const REASONING: &str = include_str!("../src/bin/arxir-reasoning-web.rs");
 
 #[test]
 fn complete_collects_and_routes_context_evidence() {

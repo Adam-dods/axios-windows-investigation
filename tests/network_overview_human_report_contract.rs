@@ -1,5 +1,5 @@
-const CORE: &str = include_str!("../src/bin/axios-network-deep-review.rs");
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
+const CORE: &str = include_str!("../src/bin/arxir-network-deep-review.rs");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
 
 #[test]
 fn ip_configuration_is_flattened_before_json_serialization() {

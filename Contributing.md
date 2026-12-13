@@ -1,6 +1,6 @@
-# Contributing to AXIOS
+# Contributing to ARXIR
 
-AXIOS is an independently maintained Windows investigation project. Contributions to **accuracy, security, privacy, compatibility, performance, testing, and documentation** are welcome. You can help without writing code: report reproducible behavior, or test a different Windows environment.
+ARXIR is an independently maintained Windows investigation project. Contributions to **accuracy, security, privacy, compatibility, performance, testing, and documentation** are welcome. You can help without writing code: report reproducible behavior, or test a different Windows environment.
 
 Read [README.md](README.md), [Architecture.md](Architecture.md), and [SECURITY.md](SECURITY.md) first.
 
@@ -138,7 +138,7 @@ Use synthetic examples:
 
 ```text
 C:\Users\TestUser
-C:\AXIOS\axios-windows-investigation
+C:\ARXIR\arxir
 192.0.2.10
 example.invalid
 ```
@@ -159,4 +159,4 @@ One objective per PR. Use this structure:
 ## Known limitations
 ```
 
-A PR may be declined if it hides incomplete coverage, weakens privacy, overstates a security claim, breaks the stable interface, or can't be maintained reliably. Reviews may take time because AXIOS is maintained independently.
+A PR may be declined if it hides incomplete coverage, weakens privacy, overstates a security claim, breaks the stable interface, or can't be maintained reliably. Reviews may take time because ARXIR is maintained independently.

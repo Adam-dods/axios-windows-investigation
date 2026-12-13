@@ -3,60 +3,60 @@ set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="x86_64-pc-windows-gnu"
-OUTPUT_DIR="${AXIOS_OUTPUT_DIR:-$HOME/Downloads}"
+OUTPUT_DIR="${ARXIR_OUTPUT_DIR:-$HOME/Downloads}"
 
 NAMES=(
-  axios-core
-  axios-file-audit
-  axios-application-investigation
-  axios-audit-correlate
-  axios-trust-review
-  axios-kernel-review
-  axios-driver-trust
-  axios-process-integrity
-  axios-network-exposure
-  axios-investigation-state
-  axios-response-plan
-  axios-evidence-review
-  axios-network-service-review
-  axios-boot-chain-review
-  axios-code-integrity-investigation
-  axios-sensitive-baseline
-  axios-correlation-score
-  axios-hardware-advisory
-  axios-threat-hypotheses
-  axios-reasoning-web
-  axios-forensic-export
-  axios-behavior-hunt
-  axios-defender-evidence
-  axios-defender-tamper-review
-  axios-persistence-execution-review
-  axios-memory-execution-review
-  axios-kernel-runtime-integrity
-  axios-firmware-identity-review
-  axios-runtime-resource-review
-  axios-collection-integrity-review
-  axios-network-identity-review
-  axios-network-deep-review
-  axios-privilege-surface-review
-  axios-telemetry-integrity-review
-  axios-security-controls-review
-  axios-remote-access-review
-  axios-execution-policy-review
-  axios-identity-access-review
-  axios-platform-hardening-review
-  axios-virtualization-boundary-review
-  axios-observation-integrity-review
-  axios-user-scope-access-review
-  axios-user-exposure-audit
-  axios-admin-exposure-audit
-  axios-standard-user-response-plan
-  axios-developer-credential-view
+  arxir-core
+  arxir-file-audit
+  arxir-application-investigation
+  arxir-audit-correlate
+  arxir-trust-review
+  arxir-kernel-review
+  arxir-driver-trust
+  arxir-process-integrity
+  arxir-network-exposure
+  arxir-investigation-state
+  arxir-response-plan
+  arxir-evidence-review
+  arxir-network-service-review
+  arxir-boot-chain-review
+  arxir-code-integrity-investigation
+  arxir-sensitive-baseline
+  arxir-correlation-score
+  arxir-hardware-advisory
+  arxir-threat-hypotheses
+  arxir-reasoning-web
+  arxir-forensic-export
+  arxir-behavior-hunt
+  arxir-defender-evidence
+  arxir-defender-tamper-review
+  arxir-persistence-execution-review
+  arxir-memory-execution-review
+  arxir-kernel-runtime-integrity
+  arxir-firmware-identity-review
+  arxir-runtime-resource-review
+  arxir-collection-integrity-review
+  arxir-network-identity-review
+  arxir-network-deep-review
+  arxir-privilege-surface-review
+  arxir-telemetry-integrity-review
+  arxir-security-controls-review
+  arxir-remote-access-review
+  arxir-execution-policy-review
+  arxir-identity-access-review
+  arxir-platform-hardening-review
+  arxir-virtualization-boundary-review
+  arxir-observation-integrity-review
+  arxir-user-scope-access-review
+  arxir-user-exposure-audit
+  arxir-admin-exposure-audit
+  arxir-standard-user-response-plan
+  arxir-developer-credential-view
 )
 
 for command in cargo file sha256sum zip unzip mktemp base64 sed grep; do
   command -v "$command" >/dev/null ||
-    { echo "AXIOS_RELEASE_BUILD_ERROR=missing_command:$command"; exit 1; }
+    { echo "ARXIR_RELEASE_BUILD_ERROR=missing_command:$command"; exit 1; }
 done
 
 mkdir -p "$OUTPUT_DIR"
@@ -74,7 +74,7 @@ for name in "${NAMES[@]}"; do
 done
 
 TEMP_DIR="$(mktemp -d)"
-PACKAGE_NAME="axios-windows-investigation"
+PACKAGE_NAME="arxir"
 ROOT="$TEMP_DIR/$PACKAGE_NAME"
 BIN="$ROOT/bin"
 OUT="$OUTPUT_DIR/$PACKAGE_NAME.cmd"
@@ -92,53 +92,53 @@ for name in "${NAMES[@]}"; do
 
   if ! file "$source_file" | grep -qiE 'PE32.*(Windows.*x86-64|x86-64.*Windows)'; then
     file "$source_file"
-    echo "AXIOS_RELEASE_BUILD_ERROR=invalid_windows_pe:$name"
+    echo "ARXIR_RELEASE_BUILD_ERROR=invalid_windows_pe:$name"
     exit 1
   fi
 
   cp "$source_file" "$BIN/$name.exe"
 done
 
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-Complete-Investigation.ps1" \
-  "$ROOT/scripts/Run-AXIOS-Complete-Investigation.ps1"
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-Complete-Investigation.ps1" \
+  "$ROOT/scripts/Run-Arxir-Complete-Investigation.ps1"
 
-cp "$PROJECT_ROOT/installer/windows/Invoke-AXIOS-Mission.ps1" \
-  "$ROOT/scripts/Invoke-AXIOS-Mission.ps1"
-
-
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-User-Scope-Review.ps1" \
-  "$ROOT/scripts/Run-AXIOS-User-Scope-Review.ps1"
-
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-User-Exposure-Audit.ps1" \
-  "$ROOT/scripts/Run-AXIOS-User-Exposure-Audit.ps1"
-
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-Standard-User-Audit.ps1" \
-  "$ROOT/scripts/Run-AXIOS-Standard-User-Audit.ps1"
-
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-Developer-Exposure-View.ps1" \
-  "$ROOT/scripts/Run-AXIOS-Developer-Exposure-View.ps1"
-
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-Administrator-Exposure-Audit.ps1" \
-  "$ROOT/scripts/Run-AXIOS-Administrator-Exposure-Audit.ps1"
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-Network-Deep-Review.ps1" \
-  "$ROOT/scripts/Run-AXIOS-Network-Deep-Review.ps1"
-
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS.ps1" \
-  "$ROOT/scripts/Run-AXIOS.ps1"
-
-cp "$PROJECT_ROOT/installer/windows/axios.ps1" \
-  "$ROOT/axios.ps1"
-cp "$PROJECT_ROOT/installer/windows/axios.cmd" \
-  "$ROOT/axios.cmd"
+cp "$PROJECT_ROOT/installer/windows/Invoke-Arxir-Mission.ps1" \
+  "$ROOT/scripts/Invoke-Arxir-Mission.ps1"
 
 
-cp "$PROJECT_ROOT/installer/windows/Run-AXIOS-Layer.ps1" \
-  "$ROOT/scripts/Run-AXIOS-Layer.ps1"
-cp "$PROJECT_ROOT/installer/windows/Write-AXIOS-Terminal-Results.ps1" \
-  "$ROOT/scripts/Write-AXIOS-Terminal-Results.ps1"
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-User-Scope-Review.ps1" \
+  "$ROOT/scripts/Run-Arxir-User-Scope-Review.ps1"
 
-cp "$PROJECT_ROOT/installer/windows/AXIOS-COMMANDS.txt" \
-  "$ROOT/AXIOS-COMMANDS.txt"
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-User-Exposure-Audit.ps1" \
+  "$ROOT/scripts/Run-Arxir-User-Exposure-Audit.ps1"
+
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-Standard-User-Audit.ps1" \
+  "$ROOT/scripts/Run-Arxir-Standard-User-Audit.ps1"
+
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-Developer-Exposure-View.ps1" \
+  "$ROOT/scripts/Run-Arxir-Developer-Exposure-View.ps1"
+
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-Administrator-Exposure-Audit.ps1" \
+  "$ROOT/scripts/Run-Arxir-Administrator-Exposure-Audit.ps1"
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-Network-Deep-Review.ps1" \
+  "$ROOT/scripts/Run-Arxir-Network-Deep-Review.ps1"
+
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir.ps1" \
+  "$ROOT/scripts/Run-Arxir.ps1"
+
+cp "$PROJECT_ROOT/installer/windows/arxir.ps1" \
+  "$ROOT/arxir.ps1"
+cp "$PROJECT_ROOT/installer/windows/arxir.cmd" \
+  "$ROOT/arxir.cmd"
+
+
+cp "$PROJECT_ROOT/installer/windows/Run-Arxir-Layer.ps1" \
+  "$ROOT/scripts/Run-Arxir-Layer.ps1"
+cp "$PROJECT_ROOT/installer/windows/Write-Arxir-Terminal-Results.ps1" \
+  "$ROOT/scripts/Write-Arxir-Terminal-Results.ps1"
+
+cp "$PROJECT_ROOT/installer/windows/Arxir-COMMANDS.txt" \
+  "$ROOT/Arxir-COMMANDS.txt"
 
 cp "$PROJECT_ROOT/README.md" "$ROOT/README.md"
 cp "$PROJECT_ROOT/Commands.md" "$ROOT/Commands.md"
@@ -147,12 +147,12 @@ cp "$PROJECT_ROOT/LICENSE" "$ROOT/LICENSE"
 
 UNIX_HOME_PREFIX="/""home/"
 if LC_ALL=C grep -aEq "${UNIX_HOME_PREFIX}|/Users/|DESKTOP-" "$BIN"/*.exe; then
-  echo "AXIOS_RELEASE_BUILD_ERROR=local_build_path_detected"
+  echo "ARXIR_RELEASE_BUILD_ERROR=local_build_path_detected"
   exit 1
 else
   scan_status=$?
   if (( scan_status != 1 )); then
-    echo "AXIOS_RELEASE_BUILD_ERROR=binary_path_scan_failed:$scan_status"
+    echo "ARXIR_RELEASE_BUILD_ERROR=binary_path_scan_failed:$scan_status"
     exit 1
   fi
 fi
@@ -161,10 +161,10 @@ fi
   cd "$ROOT"
   sha256sum \
     bin/*.exe \
-    axios.ps1 \
-    axios.cmd \
+    arxir.ps1 \
+    arxir.cmd \
     scripts/*.ps1 \
-    AXIOS-COMMANDS.txt \
+    Arxir-COMMANDS.txt \
     README.md \
     Commands.md \
     Changelog.md \
@@ -179,12 +179,12 @@ fi
 
 unzip -t "$ARCHIVE" >/dev/null
 {
-  cat "$PROJECT_ROOT/installer/windows/axios-unzip.cmd"
-  printf ':AXIOS_ARCHIVE_BASE64\n'
+  cat "$PROJECT_ROOT/installer/windows/arxir-unzip.cmd"
+  printf ':ARXIR_ARCHIVE_BASE64\n'
   base64 "$ARCHIVE" | sed 's/^/::/'
 } > "$TEMP_DIR/$PACKAGE_NAME.cmd"
 mv -f "$TEMP_DIR/$PACKAGE_NAME.cmd" "$OUT"
 
-echo "AXIOS_RELEASE_BUILD_PASS=true"
+echo "ARXIR_RELEASE_BUILD_PASS=true"
 echo "BINARIES_PACKAGED=${#NAMES[@]}"
 echo "SELF_EXTRACTING_PACKAGE=$OUT"

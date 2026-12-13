@@ -15,7 +15,7 @@ $ErrorActionPreference = 'Stop'
 $maxDrivers = {MAX_RUNNING_DRIVERS}
 $maxEvents = {MAX_CODE_INTEGRITY_EVENTS}
 
-function Invoke-AxiosOptional {{
+function Invoke-ArxirOptional {{
     param([scriptblock]$Action)
 
     try {{
@@ -29,7 +29,7 @@ function Invoke-AxiosOptional {{
     }}
 }}
 
-$bcd = Invoke-AxiosOptional {{
+$bcd = Invoke-ArxirOptional {{
     (& bcdedit.exe /enum '{{current}}' 2>&1 | Out-String)
 }}
 
@@ -43,7 +43,7 @@ $bcdSecurity = [PSCustomObject]@{{
     boot_debugger = ($bcdText -match '(?im)^\s*bootdebug\s+Yes\s*$')
 }}
 
-$drivers = Invoke-AxiosOptional {{
+$drivers = Invoke-ArxirOptional {{
     @(
         Get-CimInstance Win32_SystemDriver -ErrorAction Stop |
             Where-Object {{ $_.State -eq 'Running' }} |
@@ -69,7 +69,7 @@ else {{
     1
 }}
 
-$ciEvents = Invoke-AxiosOptional {{
+$ciEvents = Invoke-ArxirOptional {{
     @(
         Get-WinEvent `
             -LogName 'Microsoft-Windows-CodeIntegrity/Operational' `

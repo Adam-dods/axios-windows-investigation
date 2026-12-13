@@ -12,7 +12,7 @@ fn unsafe_and_ambiguous_targets_are_rejected() {
         "example-.com",
         "example..com",
     ] {
-        let status = Command::new(env!("CARGO_BIN_EXE_axios-network-deep-review"))
+        let status = Command::new(env!("CARGO_BIN_EXE_arxir-network-deep-review"))
             .args(["--focus", "targeted", "--target", target, "--ports", "443"])
             .status()
             .expect("network review should start");
@@ -23,7 +23,7 @@ fn unsafe_and_ambiguous_targets_are_rejected() {
 
 #[test]
 fn port_zero_is_rejected() {
-    let status = Command::new(env!("CARGO_BIN_EXE_axios-network-deep-review"))
+    let status = Command::new(env!("CARGO_BIN_EXE_arxir-network-deep-review"))
         .args([
             "--focus",
             "targeted",

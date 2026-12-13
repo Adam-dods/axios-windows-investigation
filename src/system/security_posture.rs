@@ -17,7 +17,7 @@ $maxBitLockerVolumes = {MAX_BITLOCKER_VOLUMES}
 
 $collectionErrors = [System.Collections.Generic.List[string]]::new()
 
-function Get-AxiosObservedValue {{
+function Get-ArxirObservedValue {{
     param(
         [string]$Source,
         [scriptblock]$Action,
@@ -33,7 +33,7 @@ function Get-AxiosObservedValue {{
     }}
 }}
 
-$uac = Get-AxiosObservedValue "uac" {{
+$uac = Get-ArxirObservedValue "uac" {{
     $key = Get-ItemProperty `
         -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' `
         -ErrorAction Stop
@@ -49,7 +49,7 @@ $uac = Get-AxiosObservedValue "uac" {{
     available = $false
 }})
 
-$secureBoot = Get-AxiosObservedValue "secure_boot" {{
+$secureBoot = Get-ArxirObservedValue "secure_boot" {{
     [PSCustomObject]@{{
         available = $true
         enabled = [bool](Confirm-SecureBootUEFI -ErrorAction Stop)
@@ -59,7 +59,7 @@ $secureBoot = Get-AxiosObservedValue "secure_boot" {{
     enabled = $null
 }})
 
-$defenderStatus = Get-AxiosObservedValue "defender_status" {{
+$defenderStatus = Get-ArxirObservedValue "defender_status" {{
     $status = Get-MpComputerStatus -ErrorAction Stop
 
     [PSCustomObject]@{{
@@ -78,7 +78,7 @@ $defenderStatus = Get-AxiosObservedValue "defender_status" {{
     available = $false
 }})
 
-$defenderExclusions = Get-AxiosObservedValue "defender_exclusions" {{
+$defenderExclusions = Get-ArxirObservedValue "defender_exclusions" {{
     $preferences = Get-MpPreference -ErrorAction Stop
 
     [PSCustomObject]@{{
@@ -106,7 +106,7 @@ $defenderExclusions = Get-AxiosObservedValue "defender_exclusions" {{
     extensions = @()
 }})
 
-$securityProducts = Get-AxiosObservedValue "security_center" {{
+$securityProducts = Get-ArxirObservedValue "security_center" {{
     @(
         Get-CimInstance `
             -Namespace 'root\SecurityCenter2' `
@@ -124,7 +124,7 @@ $securityProducts = Get-AxiosObservedValue "security_center" {{
     )
 }} @()
 
-$bitLockerVolumes = Get-AxiosObservedValue "bitlocker" {{
+$bitLockerVolumes = Get-ArxirObservedValue "bitlocker" {{
     @(
         Get-BitLockerVolume -ErrorAction Stop |
             Select-Object -First $maxBitLockerVolumes |

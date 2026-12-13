@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        AXIOS separates verified findings, review items, and context observations.
+        ARXIR separates verified findings, review items, and context observations.
         A finding that is **mis-classified** or **not supported by its evidence** is exactly what this form is for.
 
   - type: input
@@ -27,7 +27,7 @@ body:
   - type: input
     id: mode
     attributes:
-      label: Report or AXIOS mode
+      label: Report or ARXIR mode
       placeholder: "Network, Administrator, ..."
     validations:
       required: true
@@ -35,7 +35,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: AXIOS release or commit
+      label: ARXIR release or commit
       placeholder: "2026.9.27"
     validations:
       required: true

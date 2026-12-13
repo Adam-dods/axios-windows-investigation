@@ -1,37 +1,39 @@
 <div align="center">
 
-# AXIOS
+# ARXIR
 
 ### Windows Investigation Platform
 
+> **Rename in progress:** AXIOS (`axios-windows-investigation`) is becoming Arxir (`arxir`). The current published v2026.12.04 package still uses the AXIOS filenames and commands. Arxir commands below apply to a newly built Arxir candidate after its Windows checks pass. Existing report schemas and collector identifiers remain compatible.
+
 **Evidence first. Honest about what it can't see.**
 
-[![Release](https://img.shields.io/badge/release-v2026.12.04-blue?style=for-the-badge)](#release)
+[![Release](https://img.shields.io/badge/Arxir-rename_candidate-blue?style=for-the-badge)](#release)
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#quick-start)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#why-rust)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](#public-commands)
 [![License](https://img.shields.io/badge/License-Source_Available-orange?style=for-the-badge)](#license)
 
 > *A missing signal is not a clean system. An unverified observation is not a confirmed threat.*
-> *AXIOS is built around that distinction.*
+> *ARXIR is built around that distinction.*
 
-[Overview](#what-is-axios) · [Quick start](#quick-start) · [Commands](#public-commands) · [Results](#reading-the-results) · [Architecture](#architecture) · [Validation](#validated-runtime) · [Build](#building-from-source) · [FAQ](#faq) · [Security](#security)
+[Overview](#what-is-arxir) · [Quick start](#quick-start) · [Commands](#public-commands) · [Results](#reading-the-results) · [Architecture](#architecture) · [Validation](#validated-runtime) · [Build](#building-from-source) · [FAQ](#faq) · [Security](#security)
 
 </div>
 
 ---
 
-## What is AXIOS
+## What is ARXIR
 
-AXIOS is a Windows security investigation, evidence-correlation, and forensic-reasoning platform built with **Rust** and **PowerShell**.
+ARXIR is a Windows security investigation, evidence-correlation, and forensic-reasoning platform built with **Rust** and **PowerShell**.
 
 It does not just scan and print a verdict. It collects evidence across many layers of the operating system, correlates those layers against each other, and reports each conclusion together with how well it is supported. Where it couldn't see something, it says so.
 
 The first stable release followed two months and 700+ hours of independent engineering and validation.
 
-### What AXIOS is not
+### What ARXIR is not
 
-| Boundary | What AXIOS does |
+| Boundary | What ARXIR does |
 | :--- | :--- |
 | **Not an antivirus** | Investigates and reports; does not quarantine or clean. |
 | **Not a remediation tool** | Does not kill processes, delete artifacts, or change security settings. |
@@ -58,13 +60,13 @@ Rust collects and correlates Windows evidence, verifies integrity, and structure
 
 ## Quick start
 
-Download [`axios-windows-investigation.cmd` from v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) into Downloads. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download a validated `arxir.cmd` candidate from the [Windows build workflow](https://github.com/Adam-dods/arxir/actions/workflows/windows-release-build.yml) into Downloads, with its matching `.sha256` file. The published [v2026.12.04 package](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) still uses the AXIOS filenames. To verify the candidate first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
-.\axios-windows-investigation.cmd
-cd .\AXIOS\axios-windows-investigation
-.\axios.cmd -Mode User
+.\arxir.cmd
+cd .\ARXIR\arxir
+.\arxir.cmd -Mode User
 ```
 
 The CMD extracts the package once; `-Mode User` then shows its assessment directly in the terminal. For another assessment, choose one command from [Commands.md](Commands.md). `-Mode Results` is optional for reopening the latest assessment. Administrator mode requires an elevated terminal. The GitHub source ZIP does not contain the packaged executables.
@@ -72,15 +74,15 @@ The CMD extracts the package once; `-Mode User` then shows its assessment direct
 ### Verify the download
 
 ```powershell
-(Get-FileHash "$env:USERPROFILE\Downloads\axios-windows-investigation.cmd" -Algorithm SHA256).Hash
+(Get-FileHash "$env:USERPROFILE\Downloads\arxir.cmd" -Algorithm SHA256).Hash
 ```
 
-Expected SHA-256: `a4a02b560f1ce42735f5298552f36c2a745f8696510b1579d33aceeb806d278c`. Compare it before running the CMD. The [release checksum file](https://github.com/Adam-dods/axios-windows-investigation/releases/download/v2026.12.04/axios-windows-investigation.cmd.sha256) is also available. A matching checksum confirms that the download matches the published digest; it does not prove the program is safe.
+Compare this hash with the `arxir.cmd.sha256` file from the **same successful build**. The old v2026.12.04 AXIOS checksum does not apply to Arxir. A matching checksum confirms that the download matches the build digest; it does not prove the program is safe.
 
 
 | Document | Contents |
 |---|---|
-| [Commands.md](Commands.md) | Complete command guide for every AXIOS mode |
+| [Commands.md](Commands.md) | Complete command guide for every ARXIR mode |
 | [Windows.md](Windows.md) | Windows requirements, privileges, and visibility |
 | [Changelog.md](Changelog.md) | Release history and validation record |
 | [Architecture.md](Architecture.md) | Full technical design |
@@ -90,12 +92,12 @@ Expected SHA-256: `a4a02b560f1ce42735f5298552f36c2a745f8696510b1579d33aceeb806d2
 ## Investigation philosophy
 
 1. **Evidence before conclusions.** Every security conclusion must connect to collected evidence. Observations, contextual conditions, and confirmed findings are always kept separate.
-2. **Bounded execution.** Collectors run under explicit limits for time, files, events, memory regions, output size, and evidence volume. When a limit is reached, AXIOS reports partial visibility instead of presenting incomplete evidence as complete.
-3. **Truthful uncertainty.** AXIOS distinguishes between verified findings, review items, contextual observations, collection gaps, and unsupported conclusions. A failed or unavailable collector never becomes clean evidence.
+2. **Bounded execution.** Collectors run under explicit limits for time, files, events, memory regions, output size, and evidence volume. When a limit is reached, ARXIR reports partial visibility instead of presenting incomplete evidence as complete.
+3. **Truthful uncertainty.** ARXIR distinguishes between verified findings, review items, contextual observations, collection gaps, and unsupported conclusions. A failed or unavailable collector never becomes clean evidence.
 4. **Independent corroboration.** Evidence from processes, services, persistence, network state, memory, boot integrity, security controls, software, and event logs is correlated before a higher-confidence conclusion is created.
 5. **Non-destructive investigation.** Public commands collect and assess. They do not modify security controls, delete artifacts, terminate processes, or remediate the system.
 
-## What AXIOS investigates
+## What ARXIR investigates
 
 | Area | Coverage |
 |---|---|
@@ -158,26 +160,26 @@ The CLI distinguishes a completed run from complete visibility: bounded limits a
 
 ## Public commands
 
-The main `axios.cmd` interface works in CMD and PowerShell. Only Administrator requires elevation; other modes can still report protected evidence as unavailable.
+The main `arxir.cmd` interface works in CMD and PowerShell. Only Administrator requires elevation; other modes can still report protected evidence as unavailable.
 
 | Mode | Example | Purpose |
 |---|---|---|
-| Help | `.\axios.cmd -Mode Help` | Command reference |
-| User | `.\axios.cmd -Mode User` | Evidence available to the current user |
-| Administrator | `.\axios.cmd -Mode Administrator` | Complete 42-stage investigation |
-| System | `.\axios.ps1 -Mode System` | Hardware, boot, kernel, health *(legacy)* |
-| Network | `.\axios.cmd -Mode Network` | Network state and exposure |
-| Persistence | `.\axios.ps1 -Mode Persistence` | Startup and persistence *(legacy)* |
-| Software | `.\axios.ps1 -Mode Software` | Inventory and updates *(legacy)* |
-| Results | `.\axios.cmd -Mode Results` | Latest completed assessment |
+| Help | `.\arxir.cmd -Mode Help` | Command reference |
+| User | `.\arxir.cmd -Mode User` | Evidence available to the current user |
+| Administrator | `.\arxir.cmd -Mode Administrator` | Complete 42-stage investigation |
+| System | `.\arxir.ps1 -Mode System` | Hardware, boot, kernel, health *(legacy)* |
+| Network | `.\arxir.cmd -Mode Network` | Network state and exposure |
+| Persistence | `.\arxir.ps1 -Mode Persistence` | Startup and persistence *(legacy)* |
+| Software | `.\arxir.ps1 -Mode Software` | Inventory and updates *(legacy)* |
+| Results | `.\arxir.cmd -Mode Results` | Latest completed assessment |
 
 Focused User views use `-Focus System`, `SystemQuick`, `SystemContext`, `Persistence`, or `Software`. Legacy PowerShell System uses `-SystemFocus overview`, `quick`, or `context`. PowerShell Network uses `-NetworkFocus overview`, `services`, `connections`, `routing`, `dns`, `firewall`, `wifi`, or `full`.
 
 ```powershell
-.\axios.cmd -Mode User -Focus SystemQuick
-.\axios.ps1 -Mode Network -NetworkFocus connections
-.\axios.ps1 -Mode Network -NetworkFocus connections -Target 192.0.2.10 -Ports 80,443
-.\axios.ps1 -Mode Administrator -AuditMode smart -MaxFiles 5000
+.\arxir.cmd -Mode User -Focus SystemQuick
+.\arxir.ps1 -Mode Network -NetworkFocus connections
+.\arxir.ps1 -Mode Network -NetworkFocus connections -Target 192.0.2.10 -Ports 80,443
+.\arxir.ps1 -Mode Administrator -AuditMode smart -MaxFiles 5000
 ```
 
 Target checks accept only explicit, authorized hostnames or IPs, not CIDR ranges, wildcards, whitespace, or command-like input. See [Commands.md](Commands.md) for all modes and parameters.
@@ -188,11 +190,11 @@ Target checks accept only explicit, authorized hostnames or IPs, not CIDR ranges
 Help lists supported parameters and examples. User reviews processes, startup entries, tasks, accessible network configuration, and exposure available to the current security token. Focused views keep the request narrow:
 
 ```powershell
-.\axios.cmd -Mode User -Focus System
-.\axios.cmd -Mode User -Focus SystemQuick
-.\axios.cmd -Mode User -Focus SystemContext
-.\axios.cmd -Mode User -Focus Persistence
-.\axios.cmd -Mode User -Focus Software
+.\arxir.cmd -Mode User -Focus System
+.\arxir.cmd -Mode User -Focus SystemQuick
+.\arxir.cmd -Mode User -Focus SystemContext
+.\arxir.cmd -Mode User -Focus Persistence
+.\arxir.cmd -Mode User -Focus Software
 ```
 </details>
 
@@ -202,8 +204,8 @@ Help lists supported parameters and examples. User reviews processes, startup en
 Run in an elevated terminal. The 42 stages combine primary collectors, collection-integrity checks, cross-source correlation, investigation state, Reasoning Web, and response planning. The optional smart file audit bounds its candidate count:
 
 ```powershell
-.\axios.cmd -Mode Administrator
-.\axios.ps1 -Mode Administrator -AuditMode smart -MaxFiles 5000
+.\arxir.cmd -Mode Administrator
+.\arxir.ps1 -Mode Administrator -AuditMode smart -MaxFiles 5000
 ```
 </details>
 
@@ -224,9 +226,9 @@ Legacy System views cover broad security posture (`overview`), important control
 | `full` | Complete bounded Network view |
 
 ```powershell
-.\axios.ps1 -Mode System -SystemFocus quick
-.\axios.ps1 -Mode Network -NetworkFocus services
-.\axios.ps1 -Mode Network -NetworkFocus full
+.\arxir.ps1 -Mode System -SystemFocus quick
+.\arxir.ps1 -Mode Network -NetworkFocus services
+.\arxir.ps1 -Mode Network -NetworkFocus full
 ```
 </details>
 
@@ -236,9 +238,9 @@ Legacy System views cover broad security posture (`overview`), important control
 Legacy Persistence inspects Registry Run entries, startup commands and folders, services, scheduled tasks, extended persistence, and WMI permanent subscriptions. Software reviews installed applications and update exposure. Results reopens the latest completed assessment and separates findings, review items, context, and collection gaps.
 
 ```powershell
-.\axios.ps1 -Mode Persistence
-.\axios.ps1 -Mode Software
-.\axios.cmd -Mode Results
+.\arxir.ps1 -Mode Persistence
+.\arxir.ps1 -Mode Software
+.\arxir.cmd -Mode Results
 ```
 </details>
 
@@ -248,11 +250,11 @@ These tools are isolated from normal collection and omitted from public Help out
 
 | Command | Purpose |
 |---|---|
-| `.\axios.cmd -Mode DeveloperExposure` | Advanced exposure assessment |
-| `.\axios.cmd -Mode DeveloperCredential` | Current Wi-Fi credential in the terminal, with optional encrypted export |
-| `.\axios.cmd -Mode DeveloperCredential -Decrypt` | Decrypt an authenticated archive in the terminal |
+| `.\arxir.cmd -Mode DeveloperExposure` | Advanced exposure assessment |
+| `.\arxir.cmd -Mode DeveloperCredential` | Current Wi-Fi credential in the terminal, with optional encrypted export |
+| `.\arxir.cmd -Mode DeveloperCredential -Decrypt` | Decrypt an authenticated archive in the terminal |
 
-Legacy `DeveloperArchive` remains available through `axios.ps1`. Export uses AES-256-GCM, password-based key derivation, and a random archive identity. Authentication is verified before decrypt display; no plaintext output file is created. **Never publish credentials or machine reports.**
+Legacy `DeveloperArchive` remains available through `arxir.ps1`. Export uses AES-256-GCM, password-based key derivation, and a random archive identity. Authentication is verified before decrypt display; no plaintext output file is created. **Never publish credentials or machine reports.**
 
 The credential display stays in the terminal. If the optional archive is saved, it is encrypted and requires the password to decrypt. Normal User, Network, and Administrator result files do not include the credential view.
 
@@ -290,9 +292,9 @@ Review the coverage and collection-error sections before interpreting any findin
 Without `-Save`, PowerShell keeps evidence for the current session. The CMD launcher caches the latest result in the current user profile and removes entries older than one day. Add `-Save` to retain artifacts:
 
 ```powershell
-.\axios.ps1 -Mode System -Save
-.\axios.ps1 -Mode Network -NetworkFocus full -Save
-.\axios.ps1 -Mode User -Save
+.\arxir.ps1 -Mode System -Save
+.\arxir.ps1 -Mode Network -NetworkFocus full -Save
+.\arxir.ps1 -Mode User -Save
 ```
 
 `Results` reads the latest completed command available to the session.
@@ -334,9 +336,9 @@ Build directories, investigation results, credentials, dumps, packet captures, k
 
 ## FAQ
 
-**Does AXIOS fix problems it finds?** No. It's strictly non-destructive. It reports; you decide.
+**Does ARXIR fix problems it finds?** No. It's strictly non-destructive. It reports; you decide.
 
-**Why does my run show a partial report?** A limit (like the file-audit candidate cap) or an unavailable capability reduced visibility. AXIOS is telling you exactly where its view ends instead of hiding it.
+**Why does my run show a partial report?** A limit (like the file-audit candidate cap) or an unavailable capability reduced visibility. ARXIR is telling you exactly where its view ends instead of hiding it.
 
 **Do I need Administrator?** Only for the full 42-stage investigation. User mode works from a standard session.
 
@@ -346,23 +348,23 @@ Build directories, investigation results, credentials, dumps, packet captures, k
 
 ## Release
 
-AXIOS uses calendar releases. The current stable [v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) was published 4 December 2026 for Windows as `axios-windows-investigation.cmd` plus a `.sha256` file. The GitHub tag identifies this distribution. The [first stable release](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.9.27) was published 1 October 2026.
+Arxir uses calendar releases, but has no published stable package yet. The last AXIOS stable [v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) was published 4 December 2026 as `axios-windows-investigation.cmd` plus a `.sha256` file. Its checksum and test results apply only to that package. A new Arxir release needs a new hash and Windows validation.
 
 ### GitHub-built candidate provenance
 
-The [manual Windows CMD workflow](https://github.com/Adam-dods/axios-windows-investigation/actions/workflows/windows-release-build.yml) builds a separate candidate, checks its SHA-256, extracts it and runs `Help` on a Windows runner, then attests the exact CMD. After downloading and extracting a successful run's artifact, verify that candidate with:
+The [manual Windows CMD workflow](https://github.com/Adam-dods/arxir/actions/workflows/windows-release-build.yml) builds a separate candidate, checks its SHA-256, extracts it and runs `Help` on a Windows runner, then attests the exact CMD. After downloading and extracting a successful run's artifact, verify that candidate with:
 
 ```powershell
-gh attestation verify .\axios-windows-investigation.cmd --repo Adam-dods/axios-windows-investigation
+gh attestation verify .\arxir.cmd --repo Adam-dods/arxir
 ```
 
-This attestation describes a separate GitHub-built candidate; it does **not** apply to stable `v2026.12.04`, whose uploaded CMD was built on Kali and tested on Windows 11. It does not prove safety or replace testing on the environment where you rely on AXIOS.
+This attestation describes the specific GitHub-built candidate; it does **not** apply to AXIOS stable `v2026.12.04`, whose uploaded CMD was built on Kali and tested on Windows 11. It does not prove safety or replace testing on the environment where you rely on Arxir.
 
 ## Security
 
 If Code Integrity blocks an unsigned component, report the limit instead of disabling protections. Please do not report suspected vulnerabilities in a public issue. Follow the private process in [SECURITY.md](SECURITY.md).
 
-AXIOS is intended only for authorized investigation of systems you own or are permitted to assess.
+ARXIR is intended only for authorized investigation of systems you own or are permitted to assess.
 
 ## Contributing
 

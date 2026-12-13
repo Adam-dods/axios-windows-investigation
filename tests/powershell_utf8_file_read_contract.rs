@@ -46,11 +46,11 @@ fn axios_powershell_file_reads_are_explicitly_utf8() {
 #[test]
 fn critical_json_runners_use_explicit_utf8_reads() {
     for file in [
-        "installer/windows/Run-AXIOS-Layer.ps1",
-        "installer/windows/Run-AXIOS-Complete-Investigation.ps1",
-        "installer/windows/Run-AXIOS-Standard-User-Audit.ps1",
-        "installer/windows/Run-AXIOS-Administrator-Exposure-Audit.ps1",
-        "installer/windows/Run-AXIOS-Network-Deep-Review.ps1",
+        "installer/windows/Run-Arxir-Layer.ps1",
+        "installer/windows/Run-Arxir-Complete-Investigation.ps1",
+        "installer/windows/Run-Arxir-Standard-User-Audit.ps1",
+        "installer/windows/Run-Arxir-Administrator-Exposure-Audit.ps1",
+        "installer/windows/Run-Arxir-Network-Deep-Review.ps1",
     ] {
         assert!(Path::new(file).is_file());
 

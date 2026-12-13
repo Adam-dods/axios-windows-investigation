@@ -1,4 +1,4 @@
-const REASONING: &str = include_str!("../src/bin/axios-reasoning-web.rs");
+const REASONING: &str = include_str!("../src/bin/arxir-reasoning-web.rs");
 const HYPOTHESIS: &str = include_str!("../src/reasoning/hypothesis.rs");
 
 #[test]

@@ -1,4 +1,4 @@
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn quick_mode_has_a_human_readable_console_report() {
@@ -21,7 +21,7 @@ fn quick_mode_has_a_human_readable_console_report() {
 
 #[test]
 fn quick_report_preserves_machine_readable_receipt() {
-    assert!(RUNNER.contains("Write-AxiosQuickHumanReport"));
+    assert!(RUNNER.contains("Write-ArxirQuickHumanReport"));
     assert!(RUNNER.contains("ConvertTo-Json -Depth 6 -Compress"));
     assert!(RUNNER.contains("Write-Host"));
 }
@@ -61,7 +61,7 @@ fn quick_summary_reads_ordered_dictionary_values() {
 
 #[test]
 fn quick_dns_handles_zero_one_or_many_addresses() {
-    assert!(RUNNER.contains("(Get-AxiosCount $DnsAddresses) -eq 0"));
+    assert!(RUNNER.contains("(Get-ArxirCount $DnsAddresses) -eq 0"));
     assert!(RUNNER.contains("@($DnsAddresses) -join \", \""));
     assert!(!RUNNER.contains("$DnsAddresses.Count -eq 0"));
 }

@@ -1,12 +1,12 @@
 const EXTENDED: &str = include_str!("../src/persistence/extended.rs");
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
-const TAMPER: &str = include_str!("../src/bin/axios-defender-tamper-review.rs");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
+const TAMPER: &str = include_str!("../src/bin/arxir-defender-tamper-review.rs");
 
 #[test]
 fn extended_persistence_preserves_partial_evidence_on_access_denied() {
-    assert!(EXTENDED.contains("Get-AxiosPersistenceValue"));
+    assert!(EXTENDED.contains("Get-ArxirPersistenceValue"));
     assert!(EXTENDED.contains("collection_errors = $collectionErrors"));
     assert!(EXTENDED.contains("collection_status = if"));
     assert!(EXTENDED.contains("-ErrorAction Stop"));

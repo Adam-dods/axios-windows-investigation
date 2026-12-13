@@ -1,4 +1,4 @@
-use axios_core::reasoning::{
+use arxir_core::reasoning::{
     assess_temporal_order, parse_event_time, TemporalAssessment, TemporalPoint,
 };
 
@@ -46,9 +46,9 @@ fn collection_time_is_not_part_of_event_time_api() {
 
 #[test]
 fn timestamps_propagate_without_becoming_verdicts() {
-    let behavior = include_str!("../src/bin/axios-behavior-hunt.rs");
-    let correlation = include_str!("../src/bin/axios-audit-correlate.rs");
-    let score = include_str!("../src/bin/axios-correlation-score.rs");
+    let behavior = include_str!("../src/bin/arxir-behavior-hunt.rs");
+    let correlation = include_str!("../src/bin/arxir-audit-correlate.rs");
+    let score = include_str!("../src/bin/arxir-correlation-score.rs");
 
     for source in [behavior, correlation, score] {
         assert!(source.contains("created_utc"));

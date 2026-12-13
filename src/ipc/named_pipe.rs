@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 use interprocess::local_socket::{LocalSocketListener, LocalSocketStream};
 use std::io::{Read, Write};
 
-pub const AXIOS_PIPE_NAME: &str = "axios-core-v1";
+pub const ARXIR_PIPE_NAME: &str = "arxir-core-v1";
 
 pub struct NamedPipeServer {
     listener: LocalSocketListener,
@@ -14,8 +14,8 @@ pub struct NamedPipeServer {
 
 impl NamedPipeServer {
     pub fn bind() -> Result<Self> {
-        let listener = LocalSocketListener::bind(AXIOS_PIPE_NAME)
-            .context("failed to bind AXIOS local IPC pipe")?;
+        let listener = LocalSocketListener::bind(ARXIR_PIPE_NAME)
+            .context("failed to bind ARXIR local IPC pipe")?;
 
         Ok(Self { listener })
     }
@@ -27,7 +27,7 @@ impl NamedPipeServer {
         let mut stream = self
             .listener
             .accept()
-            .context("failed to accept AXIOS IPC connection")?;
+            .context("failed to accept ARXIR IPC connection")?;
 
         let response = match receive_request(&mut stream) {
             Ok(request) => handler(request),
@@ -43,8 +43,8 @@ pub struct NamedPipeClient;
 
 impl NamedPipeClient {
     pub fn send(request: &IpcRequest) -> Result<IpcResponse> {
-        let mut stream = LocalSocketStream::connect(AXIOS_PIPE_NAME)
-            .context("failed to connect to AXIOS local IPC pipe")?;
+        let mut stream = LocalSocketStream::connect(ARXIR_PIPE_NAME)
+            .context("failed to connect to ARXIR local IPC pipe")?;
 
         send_request(&mut stream, request)?;
 

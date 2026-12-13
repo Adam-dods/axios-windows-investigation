@@ -1,9 +1,9 @@
 const MAIN: &str = include_str!("../src/main.rs");
 const MODULES: &str = include_str!("../src/system/mod.rs");
 const COLLECTOR: &str = include_str!("../src/system/context_posture.rs");
-const LAUNCHER: &str = include_str!("../installer/windows/Run-AXIOS.ps1");
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const COMMANDS: &str = include_str!("../installer/windows/AXIOS-COMMANDS.txt");
+const LAUNCHER: &str = include_str!("../installer/windows/Run-Arxir.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const COMMANDS: &str = include_str!("../installer/windows/Arxir-COMMANDS.txt");
 
 #[test]
 fn context_posture_is_a_real_core_capability() {

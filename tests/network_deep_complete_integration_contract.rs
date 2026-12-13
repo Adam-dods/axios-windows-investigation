@@ -1,12 +1,12 @@
 use std::fs;
 
 fn runner() -> String {
-    fs::read_to_string("installer/windows/Run-AXIOS-Complete-Investigation.ps1")
+    fs::read_to_string("installer/windows/Run-Arxir-Complete-Investigation.ps1")
         .expect("complete investigation runner should be readable")
 }
 
 fn reasoning() -> String {
-    fs::read_to_string("src/bin/axios-reasoning-web.rs")
+    fs::read_to_string("src/bin/arxir-reasoning-web.rs")
         .expect("reasoning source should be readable")
 }
 
@@ -15,13 +15,13 @@ fn complete_investigation_runs_network_deep_review_passively() {
     let source = runner();
 
     let identity = source
-        .find("$NetworkIdentityReviewReport = Invoke-AxiosJson")
+        .find("$NetworkIdentityReviewReport = Invoke-ArxirJson")
         .expect("network identity review should run");
     let deep = source
-        .find("$NetworkDeepReviewReport = Invoke-AxiosJson")
+        .find("$NetworkDeepReviewReport = Invoke-ArxirJson")
         .expect("network deep review should run");
     let reasoning = source
-        .find("$ReasoningWebReport = Invoke-AxiosJson")
+        .find("$ReasoningWebReport = Invoke-ArxirJson")
         .expect("reasoning should run");
 
     assert!(identity < deep);
@@ -38,7 +38,7 @@ fn network_deep_report_is_reasoned_and_exported() {
 
     assert!(source.contains("\"--network-deep\", $NetworkDeepReviewPath"));
     assert!(source.contains("\"network_deep=$NetworkDeepReviewPath\""));
-    assert!(source.contains("network_deep_review = Get-AxiosCompactReport"));
+    assert!(source.contains("network_deep_review = Get-ArxirCompactReport"));
 }
 
 #[test]

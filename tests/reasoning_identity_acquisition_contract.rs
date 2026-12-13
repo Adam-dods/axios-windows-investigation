@@ -1,7 +1,7 @@
-const MEMORY: &str = include_str!("../src/bin/axios-memory-execution-review.rs");
-const NETWORK: &str = include_str!("../src/bin/axios-network-identity-review.rs");
-const CORRELATION: &str = include_str!("../src/bin/axios-audit-correlate.rs");
-const SCORE: &str = include_str!("../src/bin/axios-correlation-score.rs");
+const MEMORY: &str = include_str!("../src/bin/arxir-memory-execution-review.rs");
+const NETWORK: &str = include_str!("../src/bin/arxir-network-identity-review.rs");
+const CORRELATION: &str = include_str!("../src/bin/arxir-audit-correlate.rs");
+const SCORE: &str = include_str!("../src/bin/arxir-correlation-score.rs");
 
 #[test]
 fn memory_and_network_propagate_process_identity_without_invention() {

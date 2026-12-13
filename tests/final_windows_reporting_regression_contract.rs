@@ -1,6 +1,6 @@
-const NETWORK: &str = include_str!("../src/bin/axios-network-deep-review.rs");
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const ADMIN: &str = include_str!("../installer/windows/Run-AXIOS-Administrator-Exposure-Audit.ps1");
+const NETWORK: &str = include_str!("../src/bin/arxir-network-deep-review.rs");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const ADMIN: &str = include_str!("../installer/windows/Run-Arxir-Administrator-Exposure-Audit.ps1");
 
 #[test]
 fn generated_network_ip_configuration_uses_real_powershell_braces() {
@@ -8,7 +8,7 @@ fn generated_network_ip_configuration_uses_real_powershell_braces() {
         .find("$ipConfiguration = @(")
         .expect("IP configuration block");
     let end = NETWORK[start..]
-        .find("Add-AxiosCapability 'ip_configuration' 'collected'")
+        .find("Add-ArxirCapability 'ip_configuration' 'collected'")
         .map(|offset| start + offset)
         .expect("IP configuration block end");
     let block = &NETWORK[start..end];
@@ -28,10 +28,10 @@ fn generated_network_ip_configuration_uses_real_powershell_braces() {
 fn results_searches_all_supported_artifacts_in_one_pass() {
     assert!(LAYER.contains("foreach ($File in @("));
     assert!(LAYER.contains("if ($File.Name -like $Pattern)"));
-    assert!(LAYER.contains("AXIOS-Investigation-Results-*.json"));
-    assert!(LAYER.contains("AXIOS-Layer-*.json"));
-    assert!(LAYER.contains("AXIOS-Network-Deep-Review-*.json"));
-    assert!(LAYER.contains("AXIOS-Administrator-Exposure-Audit-*.json"));
+    assert!(LAYER.contains("ARXIR-Investigation-Results-*.json"));
+    assert!(LAYER.contains("ARXIR-Layer-*.json"));
+    assert!(LAYER.contains("ARXIR-Network-Deep-Review-*.json"));
+    assert!(LAYER.contains("ARXIR-Administrator-Exposure-Audit-*.json"));
 }
 
 #[test]

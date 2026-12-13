@@ -5,10 +5,10 @@ use std::process::{Command, Stdio};
 pub fn powershell(script: &str) -> Result<CommandResult> {
     let configured_script = format!(
         concat!(
-            "$axiosUtf8 = [System.Text.UTF8Encoding]::new($false); ",
-            "[Console]::InputEncoding = $axiosUtf8; ",
-            "[Console]::OutputEncoding = $axiosUtf8; ",
-            "$OutputEncoding = $axiosUtf8; ",
+            "$arxirUtf8 = [System.Text.UTF8Encoding]::new($false); ",
+            "[Console]::InputEncoding = $arxirUtf8; ",
+            "[Console]::OutputEncoding = $arxirUtf8; ",
+            "$OutputEncoding = $arxirUtf8; ",
             "& chcp.com 65001 *> $null; ",
             "{}"
         ),

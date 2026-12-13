@@ -1,9 +1,9 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
 
 #[test]
 fn coverage_renderer_flattens_structured_errors_professionally() {
-    assert!(LAYER.contains("function Add-AxiosCoverageMessage"));
-    assert!(LAYER.contains("Add-AxiosCoverageMessage -Value $RawError"));
+    assert!(LAYER.contains("function Add-ArxirCoverageMessage"));
+    assert!(LAYER.contains("Add-ArxirCoverageMessage -Value $RawError"));
     assert!(LAYER.contains("[IO.Path]::GetFileName($SourceName)"));
     assert!(LAYER.contains("$NormalizedErrors.Contains($Message)"));
 }

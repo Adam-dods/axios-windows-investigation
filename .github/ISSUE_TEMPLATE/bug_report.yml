@@ -1,14 +1,14 @@
 name: Bug report
-description: Report a reproducible problem in AXIOS.
+description: Report a reproducible problem in ARXIR.
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping improve AXIOS.
+        Thank you for helping improve ARXIR.
         Please keep this report focused on **one** problem.
-        **Do not report security vulnerabilities here.** Follow [SECURITY.md](https://github.com/Adam-dods/axios-windows-investigation/blob/main/SECURITY.md) and email the report privately instead.
+        **Do not report security vulnerabilities here.** Follow [SECURITY.md](https://github.com/Adam-dods/arxir/blob/main/SECURITY.md) and email the report privately instead.
 
   - type: textarea
     id: summary
@@ -21,7 +21,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: AXIOS release or commit
+      label: ARXIR release or commit
       description: For example `2026.9.27` or a commit SHA.
       placeholder: "2026.9.27"
     validations:
@@ -59,7 +59,7 @@ body:
       label: Command used
       description: The exact command you ran.
       render: powershell
-      placeholder: ".\\axios.ps1 -Mode <Mode>"
+      placeholder: ".\\arxir.ps1 -Mode <Mode>"
     validations:
       required: true
 
@@ -79,7 +79,7 @@ body:
     id: expected
     attributes:
       label: Expected behavior
-      description: What should AXIOS do?
+      description: What should ARXIR do?
     validations:
       required: true
 

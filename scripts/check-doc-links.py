@@ -1,4 +1,4 @@
-"""Check local Markdown links in AXIOS's public guides without network access."""
+"""Check local Markdown links in ARXIR's public guides without network access."""
 
 from functools import cache
 from pathlib import Path

@@ -1,5 +1,5 @@
-const EXPOSURE: &str = include_str!("../src/bin/axios-user-exposure-audit.rs");
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Standard-User-Audit.ps1");
+const EXPOSURE: &str = include_str!("../src/bin/arxir-user-exposure-audit.rs");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Standard-User-Audit.ps1");
 
 #[test]
 fn service_path_detection_requires_spaces_in_the_executable_path() {

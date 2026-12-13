@@ -180,7 +180,7 @@ mod tests {
         baseline.snapshot["secure_boot"] = json!(false);
 
         let dir = std::env::temp_dir().join(format!(
-            "axios-baseline-integrity-{}-{}",
+            "arxir-baseline-integrity-{}-{}",
             std::process::id(),
             Utc::now().timestamp_nanos_opt().unwrap()
         ));

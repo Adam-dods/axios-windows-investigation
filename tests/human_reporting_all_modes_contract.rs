@@ -1,8 +1,8 @@
-const LAYER: &str = include_str!("../installer/windows/Run-AXIOS-Layer.ps1");
-const USER: &str = include_str!("../installer/windows/Run-AXIOS-Standard-User-Audit.ps1");
-const ADMIN: &str = include_str!("../installer/windows/Run-AXIOS-Administrator-Exposure-Audit.ps1");
-const NETWORK: &str = include_str!("../installer/windows/Run-AXIOS-Network-Deep-Review.ps1");
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const LAYER: &str = include_str!("../installer/windows/Run-Arxir-Layer.ps1");
+const USER: &str = include_str!("../installer/windows/Run-Arxir-Standard-User-Audit.ps1");
+const ADMIN: &str = include_str!("../installer/windows/Run-Arxir-Administrator-Exposure-Audit.ps1");
+const NETWORK: &str = include_str!("../installer/windows/Run-Arxir-Network-Deep-Review.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn every_public_execution_family_has_human_output() {
@@ -24,7 +24,7 @@ fn reports_keep_json_and_add_detailed_text() {
     for source in [LAYER, USER, ADMIN, NETWORK, COMPLETE] {
         assert!(source.contains("ConvertTo-Json"));
         assert!(source.contains("Detailed TXT report"));
-        assert!(source.contains("WriteAllText") || source.contains("Write-AxiosText"));
+        assert!(source.contains("WriteAllText") || source.contains("Write-ArxirText"));
     }
 }
 

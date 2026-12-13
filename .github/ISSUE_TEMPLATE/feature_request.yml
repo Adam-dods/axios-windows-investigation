@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose an improvement to AXIOS investigation capability.
+description: Propose an improvement to ARXIR investigation capability.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
@@ -29,7 +29,7 @@ body:
     id: evidence-model
     attributes:
       label: Evidence and safety model
-      description: How should AXIOS distinguish observed evidence, unavailable evidence, and an unsupported conclusion?
+      description: How should ARXIR distinguish observed evidence, unavailable evidence, and an unsupported conclusion?
     validations:
       required: true
 
@@ -54,7 +54,7 @@ body:
   - type: dropdown
     id: mode
     attributes:
-      label: Relevant AXIOS mode
+      label: Relevant ARXIR mode
       options:
         - User
         - Administrator
@@ -98,7 +98,7 @@ body:
     attributes:
       label: Confirmations
       options:
-        - label: This request does not ask AXIOS to exploit, remediate, or automatically change a system.
+        - label: This request does not ask ARXIR to exploit, remediate, or automatically change a system.
           required: true
         - label: I have removed sensitive and unrelated machine data.
           required: true

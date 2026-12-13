@@ -520,7 +520,7 @@ fn firewall_rule_name(program_path: &str, direction: &str) -> String {
         hash = hash.wrapping_mul(0x100000001b3);
     }
 
-    format!("AXIOS-Program-Block-{hash:016x}-{direction}")
+    format!("ARXIR-Program-Block-{hash:016x}-{direction}")
 }
 
 #[cfg(test)]

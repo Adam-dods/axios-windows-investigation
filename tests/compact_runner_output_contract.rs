@@ -1,4 +1,4 @@
-const RUNNER: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const RUNNER: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn complete_runner_returns_a_compact_receipt_instead_of_the_full_summary() {

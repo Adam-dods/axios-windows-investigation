@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 fn runner_source() -> String {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(root.join("installer/windows/Run-AXIOS-Complete-Investigation.ps1"))
+    fs::read_to_string(root.join("installer/windows/Run-Arxir-Complete-Investigation.ps1"))
         .expect("complete investigation runner should be readable")
 }
 

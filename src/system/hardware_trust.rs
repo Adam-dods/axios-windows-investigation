@@ -12,7 +12,7 @@ pub fn collect() -> Value {
 $ErrorActionPreference = 'Stop'
 $maxDisks = 32
 
-function Invoke-AxiosOptional {
+function Invoke-ArxirOptional {
     param(
         [Parameter(Mandatory = $true)]
         [scriptblock]$Action
@@ -29,14 +29,14 @@ function Invoke-AxiosOptional {
     }
 }
 
-$secureBoot = Invoke-AxiosOptional {
+$secureBoot = Invoke-ArxirOptional {
     [PSCustomObject]@{
         available = $true
         enabled = [bool](Confirm-SecureBootUEFI)
     }
 }
 
-$tpm = Invoke-AxiosOptional {
+$tpm = Invoke-ArxirOptional {
     Get-Tpm |
         Select-Object `
             TpmPresent,
@@ -53,7 +53,7 @@ $tpm = Invoke-AxiosOptional {
             SelfTest
 }
 
-$deviceGuard = Invoke-AxiosOptional {
+$deviceGuard = Invoke-ArxirOptional {
     Get-CimInstance `
         -Namespace 'root\Microsoft\Windows\DeviceGuard' `
         -ClassName 'Win32_DeviceGuard' `
@@ -68,7 +68,7 @@ $deviceGuard = Invoke-AxiosOptional {
             RequiredSecurityProperties
 }
 
-$bitLocker = Invoke-AxiosOptional {
+$bitLocker = Invoke-ArxirOptional {
     Get-BitLockerVolume -ErrorAction Stop |
         Select-Object `
             MountPoint,
@@ -80,7 +80,7 @@ $bitLocker = Invoke-AxiosOptional {
             LockStatus
 }
 
-$bios = Invoke-AxiosOptional {
+$bios = Invoke-ArxirOptional {
     Get-CimInstance Win32_BIOS -ErrorAction Stop |
         Select-Object `
             Manufacturer,
@@ -90,7 +90,7 @@ $bios = Invoke-AxiosOptional {
             ReleaseDate
 }
 
-$computerSystem = Invoke-AxiosOptional {
+$computerSystem = Invoke-ArxirOptional {
     Get-CimInstance Win32_ComputerSystem -ErrorAction Stop |
         Select-Object `
             Manufacturer,
@@ -99,14 +99,14 @@ $computerSystem = Invoke-AxiosOptional {
             TotalPhysicalMemory
 }
 
-$bootState = Invoke-AxiosOptional {
+$bootState = Invoke-ArxirOptional {
     Get-ItemProperty `
         -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' `
         -ErrorAction Stop |
         Select-Object UEFISecureBootEnabled
 }
 
-$physicalDisks = Invoke-AxiosOptional {
+$physicalDisks = Invoke-ArxirOptional {
     @(
         Get-CimInstance Win32_DiskDrive -ErrorAction Stop |
             Select-Object `

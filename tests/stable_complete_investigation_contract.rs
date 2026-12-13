@@ -1,6 +1,6 @@
-const COMPLETE: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const COMPLETE: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
-const SCRIPT: &str = include_str!("../installer/windows/Run-AXIOS-Complete-Investigation.ps1");
+const SCRIPT: &str = include_str!("../installer/windows/Run-Arxir-Complete-Investigation.ps1");
 
 #[test]
 fn final_reviews_run_before_success() {
@@ -9,12 +9,12 @@ fn final_reviews_run_before_success() {
         .unwrap();
 
     for stage in [
-        r#"Write-AxiosProgress -Stage 23 -Name "AXIOS network service review""#,
-        r#"Write-AxiosProgress -Stage 26 -Name "AXIOS deep network evidence review""#,
-        r#"Write-AxiosProgress -Stage 27 -Name "AXIOS boot chain review""#,
-        r#"Write-AxiosProgress -Stage 28 -Name "AXIOS Code Integrity investigation""#,
-        r#"Write-AxiosProgress -Stage 41 -Name "AXIOS persistent investigation state""#,
-        r#"Write-AxiosProgress -Stage 42 -Name "AXIOS Reasoning Web and response plan""#,
+        r#"Write-ArxirProgress -Stage 23 -Name "ARXIR network service review""#,
+        r#"Write-ArxirProgress -Stage 26 -Name "ARXIR deep network evidence review""#,
+        r#"Write-ArxirProgress -Stage 27 -Name "ARXIR boot chain review""#,
+        r#"Write-ArxirProgress -Stage 28 -Name "ARXIR Code Integrity investigation""#,
+        r#"Write-ArxirProgress -Stage 41 -Name "ARXIR persistent investigation state""#,
+        r#"Write-ArxirProgress -Stage 42 -Name "ARXIR Reasoning Web and response plan""#,
     ] {
         assert!(SCRIPT.find(stage).unwrap() < success, "{stage}");
     }
@@ -35,16 +35,16 @@ fn success_is_set_only_after_state_and_response_plan() {
 #[test]
 fn final_review_binaries_are_preflighted() {
     for binary in [
-        "axios-network-service-review.exe",
-        "axios-network-deep-review.exe",
-        "axios-boot-chain-review.exe",
-        "axios-code-integrity-investigation.exe",
-        "axios-reasoning-web.exe",
+        "arxir-network-service-review.exe",
+        "arxir-network-deep-review.exe",
+        "arxir-boot-chain-review.exe",
+        "arxir-code-integrity-investigation.exe",
+        "arxir-reasoning-web.exe",
     ] {
         assert!(SCRIPT.contains(binary), "{binary}");
     }
 
-    assert!(!SCRIPT.contains("AXIOS_NETWORK_SERVICE_REVIEW_HOOK_V1"));
+    assert!(!SCRIPT.contains("ARXIR_NETWORK_SERVICE_REVIEW_HOOK_V1"));
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn reasoning_web_is_forensic_evidence_before_completion() {
 
 #[test]
 fn console_complete_hides_temporary_paths_and_machine_receipt() {
-    assert!(COMPLETE.contains("if ($env:AXIOS_CONSOLE_SESSION -ne \"1\")"));
+    assert!(COMPLETE.contains("if ($env:ARXIR_CONSOLE_SESSION -ne \"1\")"));
     assert!(COMPLETE.contains("Detailed TXT report"));
     assert!(COMPLETE.contains("Portable JSON result"));
     assert!(COMPLETE.contains("Raw evidence directory"));
@@ -91,9 +91,9 @@ fn console_complete_hides_temporary_paths_and_machine_receipt() {
 #[test]
 fn complete_progress_numbers_every_collector() {
     assert!(
-        COMPLETE.contains("Write-AxiosProgress -Stage 31 -Name \"AXIOS Defender evidence review\"")
+        COMPLETE.contains("Write-ArxirProgress -Stage 31 -Name \"ARXIR Defender evidence review\"")
     );
-    assert!(COMPLETE.contains("Write-AxiosProgress -Stage 32 -Name \"AXIOS collection integrity and contradiction review\""));
-    assert!(COMPLETE.contains("Write-AxiosProgress -Stage 42"));
+    assert!(COMPLETE.contains("Write-ArxirProgress -Stage 32 -Name \"ARXIR collection integrity and contradiction review\""));
+    assert!(COMPLETE.contains("Write-ArxirProgress -Stage 42"));
     assert!(!COMPLETE.contains("/40]"));
 }

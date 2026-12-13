@@ -759,6 +759,11 @@ fn should_ignore_candidate_path(path: &std::path::Path) -> bool {
         r"\axios-fast-complete-test\bin\axios-",
         r"\axios-stable-test\bin\axios-",
         r"\axios-runid-test\bin\axios-",
+        r"\arxir-complete-investigation\bin\arxir-",
+        r"\arxir-fast-triage-test\bin\arxir-",
+        r"\arxir-fast-complete-test\bin\arxir-",
+        r"\arxir-stable-test\bin\arxir-",
+        r"\arxir-runid-test\bin\arxir-",
     ];
 
     let is_axios_bundle_binary = axios_bundle_binary_prefixes
@@ -772,6 +777,11 @@ fn should_ignore_candidate_path(path: &std::path::Path) -> bool {
         r"\axios-fast-complete-test-",
         r"\axios-stable-test-",
         r"\axios-runid-test-",
+        r"\arxir-complete-investigation-",
+        r"\arxir-fast-triage-test-",
+        r"\arxir-fast-complete-test-",
+        r"\arxir-stable-test-",
+        r"\arxir-runid-test-",
     ];
 
     let is_axios_bundle_archive = axios_bundle_archive_prefixes
@@ -782,6 +792,8 @@ fn should_ignore_candidate_path(path: &std::path::Path) -> bool {
     let axios_bundle_owned_files = [
         r"\axios-complete-investigation\scripts\run-axios-complete-investigation.ps1",
         r"\axios-complete-investigation\sha256sums.txt",
+        r"\arxir-complete-investigation\scripts\run-arxir-complete-investigation.ps1",
+        r"\arxir-complete-investigation\sha256sums.txt",
     ];
 
     let is_axios_bundle_owned_file = axios_bundle_owned_files
@@ -1408,49 +1420,49 @@ mod candidate_scope_exclusion_tests {
     #[test]
     fn rust_target_candidate_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Work\axios\target\x86_64-pc-windows-gnu\release\axios-core.exe",
+            r"C:\Work\arxir\target\x86_64-pc-windows-gnu\release\arxir-core.exe",
         ),));
     }
 
     #[test]
     fn extracted_axios_binary_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Users\TestUser\Downloads\AXIOS-Complete-Investigation-20260804-184934\AXIOS-Complete-Investigation\bin\axios-file-audit.exe",
+            r"C:\Users\TestUser\Downloads\ARXIR-Complete-Investigation-20260804-184934\ARXIR-Complete-Investigation\bin\arxir-file-audit.exe",
         ),));
     }
 
     #[test]
     fn axios_fast_test_bundle_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Users\TestUser\Downloads\AXIOS-Fast-Test-20260902-172250\AXIOS-Fast-Triage-Test\bin\axios-file-audit.exe",
+            r"C:\Users\TestUser\Downloads\ARXIR-Fast-Test-20260902-172250\ARXIR-Fast-Triage-Test\bin\arxir-file-audit.exe",
         )));
     }
 
     #[test]
     fn axios_complete_bundle_zip_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Users\TestUser\Downloads\AXIOS-Complete-Investigation-20260902-163806.zip",
+            r"C:\Users\TestUser\Downloads\ARXIR-Complete-Investigation-20260902-163806.zip",
         )));
     }
 
     #[test]
     fn axios_fast_triage_bundle_binary_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Users\TestUser\Downloads\AXIOS-Self-Exclusion-Test-20260902-183629\AXIOS-Fast-Triage-Test\bin\axios-file-audit.exe",
+            r"C:\Users\TestUser\Downloads\ARXIR-Self-Exclusion-Test-20260902-183629\ARXIR-Fast-Triage-Test\bin\arxir-file-audit.exe",
         )));
     }
 
     #[test]
     fn axios_fast_complete_bundle_binary_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Users\TestUser\Downloads\AXIOS-Fast-Complete-Test-20260902-180000\AXIOS-Complete-Investigation\bin\axios-core.exe",
+            r"C:\Users\TestUser\Downloads\ARXIR-Fast-Complete-Test-20260902-180000\ARXIR-Complete-Investigation\bin\arxir-core.exe",
         )));
     }
 
     #[test]
     fn axios_complete_bundle_runner_script_is_ignored() {
         assert!(should_ignore_candidate_path(Path::new(
-            r"C:\Users\TestUser\Downloads\AXIOS-Complete-Self-Exclusion-20260902-184758\AXIOS-Complete-Investigation\scripts\Run-AXIOS-Complete-Investigation.ps1",
+            r"C:\Users\TestUser\Downloads\ARXIR-Complete-Self-Exclusion-20260902-184758\ARXIR-Complete-Investigation\scripts\Run-Arxir-Complete-Investigation.ps1",
         )));
     }
 

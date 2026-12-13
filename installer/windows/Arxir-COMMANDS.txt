@@ -1,0 +1,43 @@
+ARXIR
+Windows Investigation Platform
+
+Run from the extracted ARXIR package directory.
+arxir.cmd works in CMD and PowerShell; arxir.ps1 remains available in PowerShell.
+
+MAIN COMMANDS
+
+1. USER
+.\arxir.cmd -Mode User
+
+2. NETWORK
+.\arxir.cmd -Mode Network
+
+3. ADMINISTRATOR
+.\arxir.cmd -Mode Administrator
+
+USER FOCUS
+.\arxir.cmd -Mode User -Focus System
+.\arxir.cmd -Mode User -Focus SystemQuick
+.\arxir.cmd -Mode User -Focus SystemContext
+.\arxir.cmd -Mode User -Focus Persistence
+.\arxir.cmd -Mode User -Focus Software
+
+NETWORK FOCUS
+.\arxir.cmd -Mode Network -NetworkFocus overview
+.\arxir.cmd -Mode Network -NetworkFocus wifi
+.\arxir.cmd -Mode Network -NetworkFocus connections
+.\arxir.cmd -Mode Network -NetworkFocus services
+.\arxir.cmd -Mode Network -NetworkFocus dns
+.\arxir.cmd -Mode Network -NetworkFocus routing
+.\arxir.cmd -Mode Network -NetworkFocus firewall
+.\arxir.cmd -Mode Network -NetworkFocus full
+.\arxir.cmd -Mode Network -NetworkFocus targeted -Target 127.0.0.1 -Ports 80
+
+OPTIONAL
+.\arxir.cmd -Mode Results
+.\arxir.cmd -Mode Help
+.\arxir.cmd -Mode Administrator -AuditMode smart -MaxFiles 5000
+Add -Save to normal assessments to retain evidence in Downloads.
+
+Developer commands are intentionally excluded from this public reference.
+Legacy System, Persistence and Software modes remain supported.

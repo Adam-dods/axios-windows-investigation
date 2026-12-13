@@ -36,7 +36,7 @@ pub enum EventSeverity {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AxiosEvent {
+pub struct ArxirEvent {
     pub schema_version: u32,
     pub event_id: String,
     pub timestamp: String,
@@ -78,13 +78,13 @@ impl Default for TimelineRetention {
     }
 }
 
-pub fn append_event(path: impl AsRef<Path>, event: &AxiosEvent) -> Result<()> {
+pub fn append_event(path: impl AsRef<Path>, event: &ArxirEvent) -> Result<()> {
     append_event_with_retention(path, event, TimelineRetention::default())
 }
 
 pub fn append_event_with_retention(
     path: impl AsRef<Path>,
-    event: &AxiosEvent,
+    event: &ArxirEvent,
     retention: TimelineRetention,
 ) -> Result<()> {
     validate_event(event)?;
@@ -172,7 +172,7 @@ fn remove_if_exists(path: &Path) -> Result<()> {
     }
 }
 
-pub fn read_events(path: impl AsRef<Path>) -> Result<Vec<AxiosEvent>> {
+pub fn read_events(path: impl AsRef<Path>) -> Result<Vec<ArxirEvent>> {
     let file = File::open(path.as_ref())
         .with_context(|| format!("failed to open timeline {}", path.as_ref().display()))?;
 
@@ -186,7 +186,7 @@ pub fn read_events(path: impl AsRef<Path>) -> Result<Vec<AxiosEvent>> {
             continue;
         }
 
-        let event: AxiosEvent = serde_json::from_str(&line)
+        let event: ArxirEvent = serde_json::from_str(&line)
             .with_context(|| format!("invalid event at line {}", index + 1))?;
 
         validate_event(&event)
@@ -224,7 +224,7 @@ pub fn summarize_file(path: impl AsRef<Path>) -> Result<TimelineSummary> {
             continue;
         }
 
-        let event = match serde_json::from_str::<AxiosEvent>(&line) {
+        let event = match serde_json::from_str::<ArxirEvent>(&line) {
             Ok(value) if validate_event(&value).is_ok() => value,
             _ => {
                 invalid_events += 1;
@@ -259,7 +259,7 @@ pub fn summarize_file(path: impl AsRef<Path>) -> Result<TimelineSummary> {
     })
 }
 
-pub fn validate_event(event: &AxiosEvent) -> Result<()> {
+pub fn validate_event(event: &ArxirEvent) -> Result<()> {
     if event.schema_version == 0 {
         anyhow::bail!("schema_version must be greater than zero");
     }
@@ -320,8 +320,8 @@ mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    fn test_event() -> AxiosEvent {
-        AxiosEvent {
+    fn test_event() -> ArxirEvent {
+        ArxirEvent {
             schema_version: 1,
             event_id: "event-1".to_string(),
             timestamp: "2026-08-01T10:00:00Z".to_string(),
@@ -347,7 +347,7 @@ mod tests {
             .unwrap()
             .as_nanos();
 
-        std::env::temp_dir().join(format!("axios-{name}-{unique}.jsonl"))
+        std::env::temp_dir().join(format!("arxir-{name}-{unique}.jsonl"))
     }
 
     #[test]

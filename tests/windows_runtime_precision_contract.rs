@@ -1,14 +1,14 @@
-const ADMIN_AUDIT: &str = include_str!("../src/bin/axios-admin-exposure-audit.rs");
+const ADMIN_AUDIT: &str = include_str!("../src/bin/arxir-admin-exposure-audit.rs");
 
 const PERSISTENCE_COVERAGE: &str = include_str!("../src/persistence/coverage.rs");
 
 fn registry_acl_block() -> &'static str {
     let start = ADMIN_AUDIT
-        .find("function Get-AxiosRegistryAclAssessment")
+        .find("function Get-ArxirRegistryAclAssessment")
         .expect("registry ACL function should exist");
 
     let end = ADMIN_AUDIT
-        .find("function Get-AxiosServiceRegistryPath")
+        .find("function Get-ArxirServiceRegistryPath")
         .expect("service registry resolver should exist");
 
     &ADMIN_AUDIT[start..end]
@@ -58,7 +58,7 @@ fn registry_not_found_is_not_a_collection_error() {
         .expect("real error handling should exist");
 
     let collection_error = block
-        .find("Add-AxiosCollectionError $Source $_")
+        .find("Add-ArxirCollectionError $Source $_")
         .expect("real errors should be recorded");
 
     assert!(open < missing);
