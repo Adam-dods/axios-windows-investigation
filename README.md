@@ -1,6 +1,10 @@
 <div align="center">
 
-<h1><img src="docs/images/arxir-logo.webp" alt="ARXIR" width="440"></h1>
+<h1><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/arxir-wordmark-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/arxir-wordmark-light.svg">
+  <img src="docs/images/arxir-wordmark-light.svg" alt="Arxir" width="440">
+</picture></h1>
 
 ### Windows Investigation Platform
 
