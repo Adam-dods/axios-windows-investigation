@@ -8,7 +8,7 @@ Run the investigation from one extracted package: **pick a mode → add a focus 
 
 ## Setup
 
-Download `arxir.cmd` from the [v2026.12.13 pre-release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads (not GitHub's source ZIP). The published v2026.12.04 package still uses the AXIOS name. To verify it first, see [Verify the download](#verify-the-download). With Windows PowerShell and permission to investigate the device, extract it once and run a mode:
+Download `arxir.cmd` from the [v2026.12.13 release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads (not GitHub's source ZIP). The published v2026.12.04 package still uses the AXIOS name. To verify it first, see [Verify the download](#verify-the-download). With Windows PowerShell and permission to investigate the device, extract it once and run a mode:
 
 ```powershell
 cd ~/Downloads

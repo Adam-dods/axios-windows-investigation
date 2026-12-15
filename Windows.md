@@ -17,7 +17,7 @@ Setup, privileges, visibility, and common runtime problems for ARXIR on Windows.
 
 ## Setup
 
-Download `arxir.cmd` from the [v2026.12.13 pre-release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads. The published v2026.12.04 package still uses the AXIOS name. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download `arxir.cmd` from the [v2026.12.13 release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads. The published v2026.12.04 package still uses the AXIOS name. The GitHub source ZIP does not contain the packaged executables. To verify the file first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads

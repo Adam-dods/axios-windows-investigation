@@ -8,11 +8,11 @@
 
 ### Windows Investigation Platform
 
-> **Renamed project:** AXIOS (`axios-windows-investigation`) is now Arxir (`arxir`). The current published v2026.12.04 package still uses the AXIOS filenames and commands. Arxir commands below apply to a newly built Arxir candidate after its Windows checks pass. Existing report schemas and collector identifiers remain compatible.
+> **Renamed project:** AXIOS (`axios-windows-investigation`) is now Arxir (`arxir`). The v2026.12.13 release uses Arxir filenames and commands; the earlier v2026.12.04 AXIOS package keeps its original filenames. Existing report schemas and collector identifiers remain compatible.
 
 **Evidence first. Honest about what it can't see.**
 
-[![Release](https://img.shields.io/badge/Arxir-rename_candidate-blue?style=for-the-badge)](#release)
+[![Release](https://img.shields.io/badge/Arxir-v2026.12.13-blue?style=for-the-badge)](#release)
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#quick-start)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](#why-rust)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](#public-commands)
@@ -64,7 +64,7 @@ Rust collects and correlates Windows evidence, verifies integrity, and structure
 
 ## Quick start
 
-Download `arxir.cmd` and its `.sha256` file from the [v2026.12.13 pre-release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads. The published [v2026.12.04 package](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) still uses the AXIOS filenames. To verify the candidate first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
+Download `arxir.cmd` and its `.sha256` file from the [v2026.12.13 release](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) into Downloads. The published [v2026.12.04 package](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) still uses the AXIOS filenames. To verify the download first, see [Verify the download](#verify-the-download). In a standard PowerShell window:
 
 ```powershell
 cd ~/Downloads
@@ -352,7 +352,7 @@ Build directories, investigation results, credentials, dumps, packet captures, k
 
 ## Release
 
-Arxir uses calendar releases. Its first [v2026.12.13 candidate](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13) is a pre-release; the 27-case Windows matrix has not been rerun on that exact CMD, so it is not yet a stable validation claim. The last AXIOS stable [v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) was published 4 December 2026 as `axios-windows-investigation.cmd` plus a `.sha256` file. Its checksum and test results apply only to that package. A new Arxir release needs a new hash and Windows validation.
+Arxir uses calendar releases. The first [Arxir Windows release, v2026.12.13](https://github.com/Adam-dods/arxir/releases/tag/v2026.12.13), includes `arxir.cmd` and its checksum. The maintainer tested extraction, `User`, and `Help` on Windows; CI checked the rename and package. The historical 27-case Windows matrix has not been rerun on this exact CMD, so those earlier results do not validate every mode in this release. The earlier AXIOS [v2026.12.04](https://github.com/Adam-dods/axios-windows-investigation/releases/tag/v2026.12.04) retains its original filename, checksum, and validation record.
 
 ### GitHub-built candidate provenance
 

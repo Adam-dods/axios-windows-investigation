@@ -11,4 +11,4 @@ The SVGs have transparent backgrounds and outlined letter shapes, so their appea
 
 ## Social preview
 
-[arxir-social-preview.png](arxir-social-preview.png) is the 1280 × 640 share image for GitHub's repository social preview. It uses the same wordmark on a dark field, with a short project descriptor. Upload this PNG in the repository's **Settings → General → Social preview** to use it when sharing the repository link.
+[arxir-social-preview.png](arxir-social-preview.png) is the 1280 × 640 share image for GitHub's repository social preview. It uses the same wordmark on a dark field, with a short project descriptor. The PNG is also uploaded in **Settings → General → Social preview** for sharing the repository link.

@@ -1,8 +1,8 @@
 # Changelog
 
-## Arxir v2026.12.13 — first Windows candidate (pre-release)
+## Arxir v2026.12.13 — first Windows release
 
-AXIOS (`axios-windows-investigation`) was renamed to Arxir (`arxir`). The source package, Windows launchers, binaries, output locations, and new candidate archive use the Arxir name. Existing JSON field names and collector identifiers remain unchanged for compatibility. The published AXIOS releases below keep their original filenames, checksums, and validation records; they are not Arxir releases. The uploaded `arxir.cmd` (SHA-256 `83fb91a0fb1d36ec9839a90d4504aa88a7631a0105482547ceb13f4331dd0f7a`) extracted and completed `User` and `Help` on Windows. Rust and Windows CI checks passed, and the package manifest verified all 64 entries. The historical 27-case Windows matrix has not been rerun on this exact asset; this release is marked pre-release.
+AXIOS (`axios-windows-investigation`) was renamed to Arxir (`arxir`). The source package, Windows launchers, binaries, output locations, and new package archive use the Arxir name. Existing JSON field names and collector identifiers remain unchanged for compatibility. The published AXIOS releases below keep their original filenames, checksums, and validation records; they are not Arxir releases. The uploaded `arxir.cmd` (SHA-256 `83fb91a0fb1d36ec9839a90d4504aa88a7631a0105482547ceb13f4331dd0f7a`) extracted and completed `User` and `Help` on Windows. Rust and Windows CI checks passed, and the package manifest verified all 64 entries. The historical 27-case Windows matrix has not been rerun on this exact asset, so earlier matrix results do not validate every mode in this release.
 
 ---
 
