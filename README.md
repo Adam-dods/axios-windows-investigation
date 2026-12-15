@@ -1,6 +1,6 @@
 <div align="center">
 
-# ARXIR
+<h1><img src="docs/images/arxir-logo.webp" alt="ARXIR" width="440"></h1>
 
 ### Windows Investigation Platform
 
