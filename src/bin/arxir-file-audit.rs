@@ -92,16 +92,22 @@ where
                     .map_err(|_| anyhow::anyhow!("--recent-days must be a non-negative integer"))?;
             }
             "--root" => {
-                roots.push(PathBuf::from(arguments.next().ok_or_else(|| {
+                let path = arguments.next().ok_or_else(|| {
                     anyhow::anyhow!("--root requires a directory path")
-                })?));
+                })?;
+                if path.trim().is_empty() {
+                    bail!("--root requires a non-empty directory path");
+                }
+                roots.push(PathBuf::from(path));
             }
             "--seed-report" => {
-                seed_reports.push(PathBuf::from(
-                    arguments
-                        .next()
-                        .ok_or_else(|| anyhow::anyhow!("--seed-report requires a JSON path"))?,
-                ));
+                let path = arguments
+                    .next()
+                    .ok_or_else(|| anyhow::anyhow!("--seed-report requires a JSON path"))?;
+                if path.trim().is_empty() {
+                    bail!("--seed-report requires a non-empty JSON path");
+                }
+                seed_reports.push(PathBuf::from(path));
             }
             "--help" | "-h" => return Ok(None),
             _ => bail!("unknown argument: {argument}"),
@@ -179,6 +185,15 @@ mod tests {
         .unwrap();
 
         assert_eq!(options.seed_reports.len(), 2);
+    }
+
+    #[test]
+    fn empty_target_paths_do_not_satisfy_targeted_mode() {
+        for flag in ["--root", "--seed-report"] {
+            for path in ["", "  "] {
+                assert!(parse_options(["--mode", "targeted", flag, path]).is_err());
+            }
+        }
     }
 
     #[test]
